@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="31AI by HackwithAS offers study questions, quizzes, local calculations, text summaries and optional Firebase chat history."><title>31AI – Personal assistant</title><meta name="theme-color" content="#090c1d">
+<link rel="stylesheet" href="style.css"><script defer src="knowledge.js"></script><script defer src="training.js"></script><script defer src="engine.js"></script><script defer src="business.js"></script><script defer src="accounts.js"></script><script defer src="assistant.js"></script><script defer src="config.js"></script><script defer src="cloud.js"></script><script defer src="skills.js"></script><script defer src="script.js"></script></head>
+<body><div class="bg"></div>
+<aside id="sidebar"><h2>Workspace</h2><small id="sync">Guest · This browser</small><button id="account">Login / Signup</button><button id="newchat">+ New chat</button><button id="limits">Chat limits</button><a id="help" href="./support/" target="_blank" rel="noopener">31.support ↗</a><input id="filter" placeholder="Search chats" aria-label="Search chats"><div id="chatlist"></div></aside><main>
+<header>
+<div class="brand"><span class="mark">31</span><div><h1>31AI</h1><p>Personal assistant</p></div></div>
+<span id="status" class="pill" data-s="ok"><i></i><b>Ready</b></span>
+<div class="tools"><button id="theme" class="ghost" aria-label="Toggle theme">◐</button><button id="export" class="ghost">Export</button><button id="clear" class="ghost">Clear</button></div>
+</header>
+<section id="chat-box" role="log" aria-live="polite" aria-label="Conversation"></section>
+<button id="down" hidden aria-label="Jump to latest message">↓</button>
+<nav class="topics" aria-label="Quick topics"><button>Quiz me</button><button>Help</button><button>What is Python?</button><button>25 * 12</button><button>Plan SQL for 5 days</button></nav>
+<form id="chat-form">
+<textarea id="user-input" rows="1" maxlength="1000" placeholder="Ask 31AI anything" aria-label="Your message" required autocomplete="off"></textarea>
+<span id="count"></span>
+<button type="button" id="lang" class="ghost" title="Voice language">EN</button>
+<button type="button" id="mic" class="icon" aria-label="Speak your question"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+<button type="submit" id="send" class="icon" aria-label="Send"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6l.1 6.5L15 12 3.5 13.9z"/></svg></button>
+</form>
+<footer><a href="https://hackwithas.in" target="_blank" rel="noopener noreferrer">HackwithAS</a> · <a href="about.html">About</a> · <a href="./support/#privacy">Privacy</a></footer>
+</main>
+<div id="toast" role="status"></div>
+<dialog id="auth"><form id="authform"><h2>Welcome to 31AI</h2><select id="mode" aria-label="Account type"><option value="cloud">Firebase account</option><option value="local">V9 local profile</option></select><p id="notice"></p><input id="display" placeholder="Display name for signup" maxlength="48" autocomplete="name"><input id="username" placeholder="Username" required autocomplete="username"><input id="password" type="password" placeholder="Password (8+ characters)" required minlength="8" autocomplete="current-password"><button value="login">Login</button><button value="signup">Signup</button><button type="button" id="closeauth">Close</button><button type="button" id="forgot">Reset password</button><p id="autherror" role="alert"></p></form></dialog></body></html>

@@ -1,0 +1,11 @@
+[
+{"intent":"greeting","keywords":["hello","hi","hey","namaste","नमस्ते"],"response":"Hello! Welcome to 31AI. How can I help you?"},
+{"intent":"services","keywords":["service","services","seva","सेवा"],"response":"Business services have not been configured yet. Please contact the business directly."},
+{"intent":"pricing","keywords":["price","pricing","cost","rate","kitne","charges","कीमत"],"response":"Please contact the business for a customized quotation."},
+{"intent":"contact","keywords":["contact","phone","email","number","sampark","संपर्क"],"response":"Contact details have not been configured yet. Please use the business website's contact page if available."},
+{"intent":"hours","keywords":["hours","timing","open","time","samay","समय"],"response":"Business hours have not been configured yet."},
+{"intent":"complaint","keywords":["complaint","problem","issue","shikayat","शिकायत"],"response":"Sorry for the inconvenience. Please contact the business support team directly."},
+{"intent":"refund","keywords":["refund","return","cancel","wapas","वापस"],"response":"Refund and cancellation policies have not been configured. Please contact the business."},
+{"intent":"thanks","keywords":["thanks","thank you","dhanyawad","धन्यवाद"],"response":"You're welcome!"},
+{"intent":"goodbye","keywords":["bye","goodbye","alvida"],"response":"Thank you for contacting us. Have a great day!"}
+]
