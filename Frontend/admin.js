@@ -1,4 +1,4 @@
-const $=s=>document.querySelector(s), key='31ai-v10-draft';let rows=Training31.validate(globalThis.KNOWLEDGE31||[]),editing=null;const status=m=>$('#status').textContent=m;
+const $=s=>document.querySelector(s), key='31ai-v11-draft';let rows=Training31.validate(globalThis.KNOWLEDGE31||[]),editing=null;const status=m=>$('#status').textContent=m;
 try{const saved=localStorage.getItem(key);if(saved)rows=Training31.validate(JSON.parse(saved))}catch{status('Could not load local draft; using deployed knowledge.')}
 function persist(next){rows=Training31.validate(next);try{localStorage.setItem(key,JSON.stringify(rows));status('Draft saved locally. Export and redeploy to publish.')}catch{status('Storage unavailable. Export now to preserve changes.')}render()}
 function reset(){editing=null;$('#editor').reset();$('#heading').textContent='Train a new FAQ'}

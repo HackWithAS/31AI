@@ -7,7 +7,10 @@ globalThis.KNOWLEDGE31 = [
    "DBMS kya hai",
    "define DBMS",
    "explain DBMS",
-   "database management system"
+   "database management system",
+   "डीबीएमएस",
+   "डीबीएमएस क्या है",
+   "DBMS क्या है"
   ],
   "answers": {
    "en": "A database management system stores, retrieves and controls access to data. A college can use one to manage students, courses and enrolments.",
@@ -23,7 +26,10 @@ globalThis.KNOWLEDGE31 = [
    "SQL kya hai",
    "define SQL",
    "explain SQL",
-   "structured query language"
+   "structured query language",
+   "एसक्यूएल",
+   "एसक्यूएल क्या है",
+   "SQL क्या है"
   ],
   "answers": {
    "en": "Structured Query Language works with relational data. To see all names try SELECT name FROM students.",
@@ -39,7 +45,10 @@ globalThis.KNOWLEDGE31 = [
    "primary key kya hai",
    "define primary key",
    "explain primary key",
-   "pk"
+   "pk",
+   "प्राइमरी की",
+   "प्राइमरी की क्या है",
+   "primary key क्या है"
   ],
   "answers": {
    "en": "A primary key uniquely identifies each row and cannot be null. A student ID can serve as one.",
@@ -55,7 +64,10 @@ globalThis.KNOWLEDGE31 = [
    "foreign key kya hai",
    "define foreign key",
    "explain foreign key",
-   "fk"
+   "fk",
+   "फॉरेन की",
+   "फॉरेन की क्या है",
+   "foreign key क्या है"
   ],
   "answers": {
    "en": "A foreign key links columns to a unique key in another or the same table. Example enrolments.student_id references students.id.",
@@ -70,12 +82,16 @@ globalThis.KNOWLEDGE31 = [
    "normalization",
    "normalization kya hai",
    "define normalization",
-   "explain normalization"
+   "explain normalization",
+   "नॉर्मलाइजेशन",
+   "नॉर्मलाइजेशन क्या है",
+   "normalization क्या है",
+   "normalization samjha de"
   ],
   "answers": {
    "en": "Organize related facts into tables to reduce redundancy and update anomalies. For example store a department name once in Departments and reference its ID from Students.",
-   "hinglish": "",
-   "hi": ""
+   "hinglish": "Data ko related tables mein divide karte hain taaki duplicate information aur update errors kam hon.",
+   "hi": "डेटा को संबंधित तालिकाओं में रखते हैं ताकि दोहराव और बदलाव की त्रुटियाँ कम हों।"
   }
  },
  {
@@ -258,7 +274,10 @@ globalThis.KNOWLEDGE31 = [
    "Python kya hai",
    "define Python",
    "explain Python",
-   "python programming"
+   "python programming",
+   "पाइथन",
+   "पाइथन क्या है",
+   "Python क्या है"
   ],
   "answers": {
    "en": "Python is a programming language used for scripting, web apps and data analysis. Example print(\"Hello\") displays text.",
@@ -273,12 +292,16 @@ globalThis.KNOWLEDGE31 = [
    "Java",
    "Java kya hai",
    "define Java",
-   "explain Java"
+   "explain Java",
+   "जावा",
+   "जावा क्या है",
+   "Java क्या है",
+   "Java samjha de"
   ],
   "answers": {
    "en": "Java is a statically typed programming language. A Java compiler typically translates source into bytecode that runs on a JVM.",
-   "hinglish": "",
-   "hi": ""
+   "hinglish": "Java ek programming language hai. Compiler code ko bytecode mein badalta hai aur JVM use chalati hai.",
+   "hi": "जावा एक प्रोग्रामिंग भाषा है। JVM इसके बाइटकोड को चलाती है।"
   }
  },
  {
@@ -379,12 +402,16 @@ globalThis.KNOWLEDGE31 = [
    "recursion",
    "recursion kya hai",
    "define recursion",
-   "explain recursion"
+   "explain recursion",
+   "रिकर्शन",
+   "रिकर्शन क्या है",
+   "recursion क्या है",
+   "recursion samjha de"
   ],
   "answers": {
    "en": "A function solves a problem by calling itself on smaller inputs. A base case stops the calls. For factorial, 0! = 1 and n! = n × (n−1)!.",
-   "hinglish": "",
-   "hi": ""
+   "hinglish": "Function apne hi chhote version ko call karta hai. Base case aane par calls rukti hain.",
+   "hi": "फ़ंक्शन छोटे इनपुट पर खुद को बुलाता है। आधार स्थिति पर प्रक्रिया रुकती है।"
   }
  },
  {
@@ -394,12 +421,16 @@ globalThis.KNOWLEDGE31 = [
    "array",
    "array kya hai",
    "define array",
-   "explain array"
+   "explain array",
+   "ऐरे",
+   "ऐरे क्या है",
+   "array क्या है",
+   "array samjha de"
   ],
   "answers": {
    "en": "An indexed sequence of elements. In a typical contiguous array, reading an element by index takes constant time.",
-   "hinglish": "",
-   "hi": ""
+   "hinglish": "Array mein values index se milti hain. Python list mein a[0] pehli value deta hai.",
+   "hi": "ऐरे में मान को उसके इंडेक्स से पढ़ते हैं।"
   }
  },
  {
@@ -424,12 +455,16 @@ globalThis.KNOWLEDGE31 = [
    "stack",
    "stack kya hai",
    "define stack",
-   "explain stack"
+   "explain stack",
+   "स्टैक",
+   "स्टैक क्या है",
+   "stack क्या है",
+   "stack samjha de"
   ],
   "answers": {
    "en": "Last in, first out. Push adds to the top and pop removes the top. An undo history is a common example.",
-   "hinglish": "",
-   "hi": ""
+   "hinglish": "Stack mein jo last mein aata hai woh pehle nikalta hai. Push se add aur pop se remove karte hain.",
+   "hi": "स्टैक में सबसे बाद में रखी गई चीज़ पहले निकलती है।"
   }
  },
  {
@@ -439,12 +474,16 @@ globalThis.KNOWLEDGE31 = [
    "queue",
    "queue kya hai",
    "define queue",
-   "explain queue"
+   "explain queue",
+   "क्यू",
+   "क्यू क्या है",
+   "queue क्या है",
+   "queue samjha de"
   ],
   "answers": {
    "en": "First in, first out. Enqueue adds at the back and dequeue removes from the front.",
-   "hinglish": "",
-   "hi": ""
+   "hinglish": "Queue mein jo pehle aata hai wahi pehle nikalta hai. Jaise ticket counter ki line.",
+   "hi": "कतार में जो पहले आता है, वही पहले निकलता है।"
   }
  },
  {
@@ -454,12 +493,16 @@ globalThis.KNOWLEDGE31 = [
    "binary search",
    "binary search kya hai",
    "define binary search",
-   "explain binary search"
+   "explain binary search",
+   "बाइनरी सर्च",
+   "बाइनरी सर्च क्या है",
+   "binary search क्या है",
+   "binary search samjha de"
   ],
   "answers": {
    "en": "On a sorted array compare the middle value, then keep the relevant half. This takes O(log n) comparisons.",
-   "hinglish": "",
-   "hi": ""
+   "hinglish": "Sorted list ka middle dekho. Target chhota ho toh left half, bada ho toh right half mein search karo. Har step mein search area aadha ho jata hai.",
+   "hi": "क्रमबद्ध सूची के बीच का मान देखो। लक्ष्य छोटा हो तो बाएँ और बड़ा हो तो दाएँ हिस्से में खोजो।"
   }
  },
  {
@@ -529,12 +572,16 @@ globalThis.KNOWLEDGE31 = [
    "HTML",
    "HTML kya hai",
    "define HTML",
-   "explain HTML"
+   "explain HTML",
+   "एचटीएमएल",
+   "एचटीएमएल क्या है",
+   "HTML क्या है",
+   "HTML samjha de"
   ],
   "answers": {
    "en": "HyperText Markup Language describes page structure. A heading uses <h1> and a paragraph uses <p>.",
-   "hinglish": "",
-   "hi": ""
+   "hinglish": "HTML web page ka structure banata hai. Heading ke liye <h1> aur paragraph ke liye <p> use hota hai.",
+   "hi": "एचटीएमएल वेब पेज की संरचना बनाता है।"
   }
  },
  {
@@ -544,12 +591,16 @@ globalThis.KNOWLEDGE31 = [
    "CSS",
    "CSS kya hai",
    "define CSS",
-   "explain CSS"
+   "explain CSS",
+   "सीएसएस",
+   "सीएसएस क्या है",
+   "CSS क्या है",
+   "CSS samjha de"
   ],
   "answers": {
    "en": "Cascading Style Sheets controls page layout, typography and colors. Try body { color: navy }.",
-   "hinglish": "",
-   "hi": ""
+   "hinglish": "CSS web page ke colors, fonts aur layout control karta hai.",
+   "hi": "सीएसएस से पेज के रंग, फ़ॉन्ट और लेआउट तय होते हैं।"
   }
  },
  {
@@ -560,12 +611,16 @@ globalThis.KNOWLEDGE31 = [
    "JavaScript kya hai",
    "define JavaScript",
    "explain JavaScript",
-   "js"
+   "js",
+   "जावास्क्रिप्ट",
+   "जावास्क्रिप्ट क्या है",
+   "JavaScript क्या है",
+   "JavaScript samjha de"
   ],
   "answers": {
    "en": "JavaScript handles web interactions and can run outside the browser. Example console.log(2 + 3) prints 5.",
-   "hinglish": "",
-   "hi": ""
+   "hinglish": "JavaScript se page ko interactive banate hain. Jaise button click par menu kholna.",
+   "hi": "जावास्क्रिप्ट से पेज पर क्लिक जैसे कार्यों का जवाब दिया जाता है।"
   }
  },
  {
@@ -605,12 +660,16 @@ globalThis.KNOWLEDGE31 = [
    "DNS",
    "DNS kya hai",
    "define DNS",
-   "explain DNS"
+   "explain DNS",
+   "डीएनएस",
+   "डीएनएस क्या है",
+   "DNS क्या है",
+   "DNS samjha de"
   ],
   "answers": {
    "en": "The Domain Name System maps domain names to records, including IP addresses. A browser can use it to locate a website.",
-   "hinglish": "",
-   "hi": ""
+   "hinglish": "DNS domain name se IP address jaise records dhoondta hai.",
+   "hi": "डीएनएस किसी डोमेन के आईपी पते जैसे रिकॉर्ड ढूँढता है।"
   }
  },
  {
@@ -666,12 +725,16 @@ globalThis.KNOWLEDGE31 = [
    "cybersecurity",
    "cybersecurity kya hai",
    "define cybersecurity",
-   "explain cybersecurity"
+   "explain cybersecurity",
+   "साइबर सुरक्षा",
+   "साइबर सुरक्षा क्या है",
+   "cybersecurity क्या है",
+   "cybersecurity samjha de"
   ],
   "answers": {
    "en": "Cybersecurity protects the confidentiality, integrity and availability of systems and data.",
-   "hinglish": "",
-   "hi": ""
+   "hinglish": "Cybersecurity systems aur data ko unauthorized access aur damage se bachane ka kaam hai.",
+   "hi": "साइबर सुरक्षा में सिस्टम और डेटा को अनधिकृत पहुँच और नुकसान से बचाते हैं।"
   }
  },
  {
@@ -743,12 +806,16 @@ globalThis.KNOWLEDGE31 = [
    "PDA kya hai",
    "define PDA",
    "explain PDA",
-   "pushdown automaton"
+   "pushdown automaton",
+   "पीडीए",
+   "पीडीए क्या है",
+   "PDA क्या है",
+   "PDA samjha de"
   ],
   "answers": {
    "en": "A pushdown automaton combines finite control with a stack. It can recognize balanced parentheses by pushing opening brackets and popping on matching closing brackets.",
-   "hinglish": "",
-   "hi": ""
+   "hinglish": "PDA ek finite automaton hai jiske paas stack bhi hota hai. Opening bracket par push aur closing par pop karke balance check kar sakte hain.",
+   "hi": "पीडीए एक स्टैक के साथ काम करने वाली सीमित अवस्था मशीन है।"
   }
  },
  {
@@ -759,7 +826,10 @@ globalThis.KNOWLEDGE31 = [
    "multimedia kya hai",
    "define multimedia",
    "explain multimedia",
-   "multimedia definition"
+   "multimedia definition",
+   "मल्टीमीडिया",
+   "मल्टीमीडिया क्या है",
+   "multimedia क्या है"
   ],
   "answers": {
    "en": "Multimedia combines formats such as text, graphics, audio, animation and video into one experience.",
@@ -821,7 +891,10 @@ globalThis.KNOWLEDGE31 = [
    "data analytics kya hai",
    "define data analytics",
    "explain data analytics",
-   "data analysis"
+   "data analysis",
+   "डेटा एनालिटिक्स",
+   "डेटा एनालिटिक्स क्या है",
+   "data analytics क्या है"
   ],
   "answers": {
    "en": "Turn data into answers. Define the question, clean the data, analyze patterns, visualize and communicate a decision.",
@@ -868,12 +941,16 @@ globalThis.KNOWLEDGE31 = [
    "machine learning kya hai",
    "define machine learning",
    "explain machine learning",
-   "ml"
+   "ml",
+   "मशीन लर्निंग",
+   "मशीन लर्निंग क्या है",
+   "machine learning क्या है",
+   "machine learning samjha de"
   ],
   "answers": {
    "en": "Machine learning fits patterns from data to make predictions or group examples. Test on unseen data to assess generalization.",
-   "hinglish": "",
-   "hi": ""
+   "hinglish": "Machine learning mein model examples se pattern seekhta hai. Naye data par test karte hain ki prediction sahi hai ya nahi.",
+   "hi": "मशीन लर्निंग में मॉडल उदाहरणों से पैटर्न सीखकर नए डेटा पर अनुमान लगाता है।"
   }
  },
  {
@@ -3820,6 +3897,804 @@ globalThis.KNOWLEDGE31 = [
    "en": "Oganesson (Og) has atomic number 118.",
    "hinglish": "",
    "hi": ""
+  }
+ },
+ {
+  "id": "lesson209",
+  "questions": [
+   "What is time complexity?",
+   "time complexity",
+   "Explain time complexity",
+   "Define time complexity",
+   "time complexity kya hai",
+   "time complexity samjhao"
+  ],
+  "answers": {
+   "en": "Time complexity describes how work grows with input size. Scanning n items is O(n). Halving a sorted search area each step is O(log n)."
+  }
+ },
+ {
+  "id": "lesson210",
+  "questions": [
+   "What is hash table?",
+   "hash table",
+   "Explain hash table",
+   "Define hash table",
+   "hash table kya hai",
+   "hash table samjhao"
+  ],
+  "answers": {
+   "en": "A hash function maps a key to a bucket. Collisions need a strategy such as chaining. A lookup averages O(1) under suitable assumptions."
+  }
+ },
+ {
+  "id": "lesson211",
+  "questions": [
+   "What is merge sort?",
+   "merge sort",
+   "Explain merge sort",
+   "Define merge sort",
+   "merge sort kya hai",
+   "merge sort samjhao"
+  ],
+  "answers": {
+   "en": "Split the list in half, recursively sort both halves, then merge them. Standard array merge sort uses O(n log n) time and O(n) extra storage."
+  }
+ },
+ {
+  "id": "lesson212",
+  "questions": [
+   "What is quick sort?",
+   "quick sort",
+   "Explain quick sort",
+   "Define quick sort",
+   "quick sort kya hai",
+   "quick sort samjhao"
+  ],
+  "answers": {
+   "en": "Pick a pivot and partition values around it. Recursively sort each side. Expected time with a random pivot is O(n log n), worst case O(n²)."
+  }
+ },
+ {
+  "id": "lesson213",
+  "questions": [
+   "What is binary tree?",
+   "binary tree",
+   "Explain binary tree",
+   "Define binary tree",
+   "binary tree kya hai",
+   "binary tree samjhao"
+  ],
+  "answers": {
+   "en": "Each node has at most two children. A binary search tree additionally orders keys so that smaller keys go left and larger keys go right."
+  }
+ },
+ {
+  "id": "lesson214",
+  "questions": [
+   "What is dynamic programming?",
+   "dynamic programming",
+   "Explain dynamic programming",
+   "Define dynamic programming",
+   "dynamic programming kya hai",
+   "dynamic programming samjhao"
+  ],
+  "answers": {
+   "en": "Save the answers to overlapping subproblems. For Fibonacci, keeping the previous two values avoids recomputing the same terms."
+  }
+ },
+ {
+  "id": "lesson215",
+  "questions": [
+   "What is compiler?",
+   "compiler",
+   "Explain compiler",
+   "Define compiler",
+   "compiler kya hai",
+   "compiler samjhao"
+  ],
+  "answers": {
+   "en": "A compiler translates source code into another representation such as native instructions or bytecode before execution."
+  }
+ },
+ {
+  "id": "lesson216",
+  "questions": [
+   "What is interpreter?",
+   "interpreter",
+   "Explain interpreter",
+   "Define interpreter",
+   "interpreter kya hai",
+   "interpreter samjhao"
+  ],
+  "answers": {
+   "en": "An interpreter executes a program through a runtime. Many systems combine interpretation with compilation."
+  }
+ },
+ {
+  "id": "lesson217",
+  "questions": [
+   "What is thread?",
+   "thread",
+   "Explain thread",
+   "Define thread",
+   "thread kya hai",
+   "thread samjhao"
+  ],
+  "answers": {
+   "en": "A thread is a path of execution inside a process. Threads share process memory but each has its own call stack."
+  }
+ },
+ {
+  "id": "lesson218",
+  "questions": [
+   "What is process?",
+   "process",
+   "Explain process",
+   "Define process",
+   "process kya hai",
+   "process samjhao"
+  ],
+  "answers": {
+   "en": "A running program with a separate address space and resources. Its threads can execute concurrently."
+  }
+ },
+ {
+  "id": "lesson219",
+  "questions": [
+   "What is virtual memory?",
+   "virtual memory",
+   "Explain virtual memory",
+   "Define virtual memory",
+   "virtual memory kya hai",
+   "virtual memory samjhao"
+  ],
+  "answers": {
+   "en": "The OS maps virtual addresses to physical memory. Pages can be moved or loaded as needed, keeping processes isolated."
+  }
+ },
+ {
+  "id": "lesson220",
+  "questions": [
+   "What is paging?",
+   "paging",
+   "Explain paging",
+   "Define paging",
+   "paging kya hai",
+   "paging samjhao"
+  ],
+  "answers": {
+   "en": "Paging divides virtual memory into fixed-size pages and maps them to physical frames through page tables."
+  }
+ },
+ {
+  "id": "lesson221",
+  "questions": [
+   "What is TCP?",
+   "TCP",
+   "Explain TCP",
+   "Define TCP",
+   "TCP kya hai",
+   "TCP samjhao"
+  ],
+  "answers": {
+   "en": "TCP provides an ordered, reliable byte stream between endpoints. It handles retransmission and flow control."
+  }
+ },
+ {
+  "id": "lesson222",
+  "questions": [
+   "What is UDP?",
+   "UDP",
+   "Explain UDP",
+   "Define UDP",
+   "UDP kya hai",
+   "UDP samjhao"
+  ],
+  "answers": {
+   "en": "UDP sends independent datagrams. Delivery, order and duplicate protection are left to the application."
+  }
+ },
+ {
+  "id": "lesson223",
+  "questions": [
+   "What is IP address?",
+   "IP address",
+   "Explain IP address",
+   "Define IP address",
+   "IP address kya hai",
+   "IP address samjhao"
+  ],
+  "answers": {
+   "en": "A numeric address for a network interface. Routers use it to forward packets toward a destination."
+  }
+ },
+ {
+  "id": "lesson224",
+  "questions": [
+   "What is firewall?",
+   "firewall",
+   "Explain firewall",
+   "Define firewall",
+   "firewall kya hai",
+   "firewall samjhao"
+  ],
+  "answers": {
+   "en": "A firewall filters network traffic according to rules. Allow only the traffic a service needs and review logs when troubleshooting."
+  }
+ },
+ {
+  "id": "lesson225",
+  "questions": [
+   "What is phishing?",
+   "phishing",
+   "Explain phishing",
+   "Define phishing",
+   "phishing kya hai",
+   "phishing samjhao"
+  ],
+  "answers": {
+   "en": "A deceptive message impersonates someone to obtain sensitive data. Open the known app or type the trusted domain directly instead of following unexpected links."
+  }
+ },
+ {
+  "id": "lesson226",
+  "questions": [
+   "What is authentication vs authorization?",
+   "authentication vs authorization",
+   "Explain authentication vs authorization",
+   "Define authentication vs authorization",
+   "authentication vs authorization kya hai",
+   "authentication vs authorization samjhao"
+  ],
+  "answers": {
+   "en": "Authentication verifies identity. Authorization decides whether that identity may access a resource. Signing in is authentication. Checking chat ownership is authorization."
+  }
+ },
+ {
+  "id": "lesson227",
+  "questions": [
+   "What is REST API?",
+   "REST API",
+   "Explain REST API",
+   "Define REST API",
+   "REST API kya hai",
+   "REST API samjhao"
+  ],
+  "answers": {
+   "en": "A resource-oriented web interface commonly uses HTTP verbs such as GET to read and POST to create. Each request carries its own context."
+  }
+ },
+ {
+  "id": "lesson228",
+  "questions": [
+   "What is DOM?",
+   "DOM",
+   "Explain DOM",
+   "Define DOM",
+   "DOM kya hai",
+   "DOM samjhao"
+  ],
+  "answers": {
+   "en": "The Document Object Model represents a page as a tree. JavaScript can update text using element.textContent."
+  }
+ },
+ {
+  "id": "lesson229",
+  "questions": [
+   "What is React?",
+   "React",
+   "Explain React",
+   "Define React",
+   "React kya hai",
+   "React samjhao"
+  ],
+  "answers": {
+   "en": "React is a library for composing interfaces from components. A state change can trigger a new render."
+  }
+ },
+ {
+  "id": "lesson230",
+  "questions": [
+   "What is flexbox?",
+   "flexbox",
+   "Explain flexbox",
+   "Define flexbox",
+   "flexbox kya hai",
+   "flexbox samjhao"
+  ],
+  "answers": {
+   "en": "CSS Flexbox lays out a row or column of elements. justify-content aligns on the main axis and align-items on the cross axis."
+  }
+ },
+ {
+  "id": "lesson231",
+  "questions": [
+   "What is CSS grid?",
+   "CSS grid",
+   "Explain CSS grid",
+   "Define CSS grid",
+   "CSS grid kya hai",
+   "CSS grid samjhao"
+  ],
+  "answers": {
+   "en": "A two-dimensional layout system. grid-template-columns: repeat(3, 1fr) creates three equally flexible columns."
+  }
+ },
+ {
+  "id": "lesson232",
+  "questions": [
+   "What is closure?",
+   "closure",
+   "Explain closure",
+   "Define closure",
+   "closure kya hai",
+   "closure samjhao"
+  ],
+  "answers": {
+   "en": "A function retains access to its surrounding lexical bindings even when called later. A counter can keep a private count this way."
+  }
+ },
+ {
+  "id": "lesson233",
+  "questions": [
+   "What is promise?",
+   "promise",
+   "Explain promise",
+   "Define promise",
+   "promise kya hai",
+   "promise samjhao"
+  ],
+  "answers": {
+   "en": "A JavaScript promise represents an asynchronous result. It can be pending, fulfilled or rejected."
+  }
+ },
+ {
+  "id": "lesson234",
+  "questions": [
+   "What is async await?",
+   "async await",
+   "Explain async await",
+   "Define async await",
+   "async await kya hai",
+   "async await samjhao"
+  ],
+  "answers": {
+   "en": "An async function returns a promise. await pauses that function until a promise settles and throws if it rejects."
+  }
+ },
+ {
+  "id": "lesson235",
+  "questions": [
+   "What is Python list?",
+   "Python list",
+   "Explain Python list",
+   "Define Python list",
+   "Python list kya hai",
+   "Python list samjhao"
+  ],
+  "answers": {
+   "en": "An ordered mutable collection. For example a = [1, 2] followed by a.append(3) gives [1, 2, 3]."
+  }
+ },
+ {
+  "id": "lesson236",
+  "questions": [
+   "What is Python tuple?",
+   "Python tuple",
+   "Explain Python tuple",
+   "Define Python tuple",
+   "Python tuple kya hai",
+   "Python tuple samjhao"
+  ],
+  "answers": {
+   "en": "An ordered immutable sequence. Coordinates can be stored as (4, 7). You cannot reassign an element."
+  }
+ },
+ {
+  "id": "lesson237",
+  "questions": [
+   "What is Python dictionary?",
+   "Python dictionary",
+   "Explain Python dictionary",
+   "Define Python dictionary",
+   "Python dictionary kya hai",
+   "Python dictionary samjhao"
+  ],
+  "answers": {
+   "en": "A mapping from unique hashable keys to values. For example user = {\"name\": \"Sam\"} and user[\"name\"] returns Sam."
+  }
+ },
+ {
+  "id": "lesson238",
+  "questions": [
+   "What is exception handling?",
+   "exception handling",
+   "Explain exception handling",
+   "Define exception handling",
+   "exception handling kya hai",
+   "exception handling samjhao"
+  ],
+  "answers": {
+   "en": "Put operations that may fail in a try block. Catch specific errors, handle them clearly and release resources in finally when needed."
+  }
+ },
+ {
+  "id": "lesson239",
+  "questions": [
+   "What is SQL window function?",
+   "SQL window function",
+   "Explain SQL window function",
+   "Define SQL window function",
+   "SQL window function kya hai",
+   "SQL window function samjhao"
+  ],
+  "answers": {
+   "en": "A window function computes across related rows without collapsing them. ROW_NUMBER() OVER (ORDER BY marks DESC) gives each row a position."
+  }
+ },
+ {
+  "id": "lesson240",
+  "questions": [
+   "What is SQL view?",
+   "SQL view",
+   "Explain SQL view",
+   "Define SQL view",
+   "SQL view kya hai",
+   "SQL view samjhao"
+  ],
+  "answers": {
+   "en": "A named saved query. A regular view reads the underlying tables when queried and can simplify repeated joins."
+  }
+ },
+ {
+  "id": "lesson241",
+  "questions": [
+   "What is CTE?",
+   "CTE",
+   "Explain CTE",
+   "Define CTE",
+   "CTE kya hai",
+   "CTE samjhao"
+  ],
+  "answers": {
+   "en": "A common table expression names an intermediate result for one SQL statement. It starts with WITH and makes long queries easier to follow."
+  }
+ },
+ {
+  "id": "lesson242",
+  "questions": [
+   "What is inner join?",
+   "inner join",
+   "Explain inner join",
+   "Define inner join",
+   "inner join kya hai",
+   "inner join samjhao"
+  ],
+  "answers": {
+   "en": "Keep only rows with a matching join key on both sides. A student with no enrolment disappears from an inner join to enrolments."
+  }
+ },
+ {
+  "id": "lesson243",
+  "questions": [
+   "What is left join?",
+   "left join",
+   "Explain left join",
+   "Define left join",
+   "left join kya hai",
+   "left join samjhao"
+  ],
+  "answers": {
+   "en": "Keep every row from the left table. Where there is no match, the right-side fields are NULL."
+  }
+ },
+ {
+  "id": "lesson244",
+  "questions": [
+   "What is correlation?",
+   "correlation",
+   "Explain correlation",
+   "Define correlation",
+   "correlation kya hai",
+   "correlation samjhao"
+  ],
+  "answers": {
+   "en": "Correlation measures association. A strong correlation alone cannot show that one variable caused another."
+  }
+ },
+ {
+  "id": "lesson245",
+  "questions": [
+   "What is standard deviation?",
+   "standard deviation",
+   "Explain standard deviation",
+   "Define standard deviation",
+   "standard deviation kya hai",
+   "standard deviation samjhao"
+  ],
+  "answers": {
+   "en": "The square root of variance. It describes how spread out values are around the mean in the same units as the observations."
+  }
+ },
+ {
+  "id": "lesson246",
+  "questions": [
+   "What is linear regression?",
+   "linear regression",
+   "Explain linear regression",
+   "Define linear regression",
+   "linear regression kya hai",
+   "linear regression samjhao"
+  ],
+  "answers": {
+   "en": "Fit a line or hyperplane to predict a numeric value. Evaluate errors on examples excluded from training."
+  }
+ },
+ {
+  "id": "lesson247",
+  "questions": [
+   "What is classification?",
+   "classification",
+   "Explain classification",
+   "Define classification",
+   "classification kya hai",
+   "classification samjhao"
+  ],
+  "answers": {
+   "en": "Predict a category such as spam or inbox. Compare predictions with labelled test data using a confusion matrix."
+  }
+ },
+ {
+  "id": "lesson248",
+  "questions": [
+   "What is overfitting?",
+   "overfitting",
+   "Explain overfitting",
+   "Define overfitting",
+   "overfitting kya hai",
+   "overfitting samjhao"
+  ],
+  "answers": {
+   "en": "The model learns training examples too closely and performs poorly on new data. Compare training and validation results."
+  }
+ },
+ {
+  "id": "lesson249",
+  "questions": [
+   "What is precision?",
+   "precision",
+   "Explain precision",
+   "Define precision",
+   "precision kya hai",
+   "precision samjhao"
+  ],
+  "answers": {
+   "en": "For a classifier, precision is true positives divided by all predicted positives. It answers how often a positive prediction is correct."
+  }
+ },
+ {
+  "id": "lesson250",
+  "questions": [
+   "What is recall?",
+   "recall",
+   "Explain recall",
+   "Define recall",
+   "recall kya hai",
+   "recall samjhao"
+  ],
+  "answers": {
+   "en": "Recall is true positives divided by all actual positives. It measures how many real positives the classifier detects."
+  }
+ },
+ {
+  "id": "lesson251",
+  "questions": [
+   "What is neural network?",
+   "neural network",
+   "Explain neural network",
+   "Define neural network",
+   "neural network kya hai",
+   "neural network samjhao"
+  ],
+  "answers": {
+   "en": "Layers transform input numbers using learned weights and activation functions. Training adjusts weights to reduce prediction error."
+  }
+ },
+ {
+  "id": "lesson252",
+  "questions": [
+   "What is LLM?",
+   "LLM",
+   "Explain LLM",
+   "Define LLM",
+   "LLM kya hai",
+   "LLM samjhao"
+  ],
+  "answers": {
+   "en": "A large language model predicts tokens using patterns learned during training. Fluent output can still be inaccurate. This version of 31AI uses local tools and retrieval."
+  }
+ },
+ {
+  "id": "lesson253",
+  "questions": [
+   "What is generative AI?",
+   "generative AI",
+   "Explain generative AI",
+   "Define generative AI",
+   "generative AI kya hai",
+   "generative AI samjhao"
+  ],
+  "answers": {
+   "en": "A model produces new content from learned patterns. A retrieval system instead looks up existing material."
+  }
+ },
+ {
+  "id": "lesson254",
+  "questions": [
+   "What is data cleaning?",
+   "data cleaning",
+   "Explain data cleaning",
+   "Define data cleaning",
+   "data cleaning kya hai",
+   "data cleaning samjhao"
+  ],
+  "answers": {
+   "en": "Check types, duplicates, invalid values and missing fields. Keep the raw file and record each change so results can be reproduced."
+  }
+ },
+ {
+  "id": "lesson255",
+  "questions": [
+   "What is IoT?",
+   "IoT",
+   "Explain IoT",
+   "Define IoT",
+   "IoT kya hai",
+   "IoT samjhao"
+  ],
+  "answers": {
+   "en": "The Internet of Things connects physical devices that sense or act on their environment. A smart street light can respond to a light sensor."
+  }
+ },
+ {
+  "id": "lesson256",
+  "questions": [
+   "What is IIoT?",
+   "IIoT",
+   "Explain IIoT",
+   "Define IIoT",
+   "IIoT kya hai",
+   "IIoT samjhao"
+  ],
+  "answers": {
+   "en": "Industrial IoT uses connected devices in settings such as factories. Vibration sensors can help schedule machine maintenance."
+  }
+ },
+ {
+  "id": "lesson257",
+  "questions": [
+   "What is resume?",
+   "resume",
+   "Explain resume",
+   "Define resume",
+   "resume kya hai",
+   "resume samjhao"
+  ],
+  "answers": {
+   "en": "A concise summary of relevant education, skills and results. For a student project, explain what you built, which tools you used and one outcome you can demonstrate."
+  }
+ },
+ {
+  "id": "lesson258",
+  "questions": [
+   "What is portfolio?",
+   "portfolio",
+   "Explain portfolio",
+   "Define portfolio",
+   "portfolio kya hai",
+   "portfolio samjhao"
+  ],
+  "answers": {
+   "en": "A selection of work that shows practical skills. Include the problem, your contribution, a working demo, source link and lessons for each project."
+  }
+ },
+ {
+  "id": "lesson259",
+  "questions": [
+   "What is internship?",
+   "internship",
+   "Explain internship",
+   "Define internship",
+   "internship kya hai",
+   "internship samjhao"
+  ],
+  "answers": {
+   "en": "A temporary role for supervised practical experience. Check the work, mentor, duration, location and terms before accepting."
+  }
+ },
+ {
+  "id": "lesson260",
+  "questions": [
+   "What is photosynthesis equation?",
+   "photosynthesis equation",
+   "Explain photosynthesis equation",
+   "Define photosynthesis equation",
+   "photosynthesis equation kya hai",
+   "photosynthesis equation samjhao"
+  ],
+  "answers": {
+   "en": "The simplified overall equation is 6CO₂ + 6H₂O + light energy → C₆H₁₂O₆ + 6O₂."
+  }
+ },
+ {
+  "id": "lesson261",
+  "questions": [
+   "What is Pythagoras theorem?",
+   "Pythagoras theorem",
+   "Explain Pythagoras theorem",
+   "Define Pythagoras theorem",
+   "Pythagoras theorem kya hai",
+   "Pythagoras theorem samjhao"
+  ],
+  "answers": {
+   "en": "In a right triangle the squares of the two shorter sides add up to the square of the hypotenuse. For sides 3 and 4, the hypotenuse is 5."
+  }
+ },
+ {
+  "id": "lesson262",
+  "questions": [
+   "What is probability?",
+   "probability",
+   "Explain probability",
+   "Define probability",
+   "probability kya hai",
+   "probability samjhao"
+  ],
+  "answers": {
+   "en": "For equally likely outcomes divide the number of favorable outcomes by the total. A fair six-sided die gives an even result with probability 3/6."
+  }
+ },
+ {
+  "id": "lesson263",
+  "questions": [
+   "What is simple interest?",
+   "simple interest",
+   "Explain simple interest",
+   "Define simple interest",
+   "simple interest kya hai",
+   "simple interest samjhao"
+  ],
+  "answers": {
+   "en": "Interest equals principal × annual rate × years divided by 100 when the rate is a percentage. At 5 percent for 2 years, 1000 earns 100."
+  }
+ },
+ {
+  "id": "lesson264",
+  "questions": [
+   "What is velocity?",
+   "velocity",
+   "Explain velocity",
+   "Define velocity",
+   "velocity kya hai",
+   "velocity samjhao"
+  ],
+  "answers": {
+   "en": "Displacement divided by elapsed time gives average velocity. Unlike speed, velocity includes direction."
+  }
+ },
+ {
+  "id": "lesson265",
+  "questions": [
+   "What is force?",
+   "force",
+   "Explain force",
+   "Define force",
+   "force kya hai",
+   "force samjhao"
+  ],
+  "answers": {
+   "en": "Net force equals mass times acceleration for constant mass. A 2 kg object accelerating at 3 m/s² has a net force of 6 N."
   }
  }
 ];
