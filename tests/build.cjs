@@ -2,7 +2,7 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),asse
 const {execFileSync}=require('node:child_process');
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'31-build-'));
 try{
- for(const file of ['frontend','build.cjs','vercel.json'])fs.cpSync(path.join(__dirname,'..',file),path.join(tmp,file),{recursive:true});
+ for(const file of ['Frontend','build.cjs','vercel.json'])fs.cpSync(path.join(__dirname,'..',file),path.join(tmp,file),{recursive:true});
  const output=path.join(tmp,'public');
  const run=(site='',prod='',url='')=>execFileSync(process.execPath,[path.join(tmp,'build.cjs')],{env:{...process.env,SITE_URL:site,VERCEL_PROJECT_PRODUCTION_URL:prod,VERCEL_URL:url},stdio:'pipe'});
  for(const [input,prod,url,expected] of [

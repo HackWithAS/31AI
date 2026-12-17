@@ -710,7 +710,7 @@ globalThis.KNOWLEDGE31 = [
    "authentication kya hai",
    "define authentication",
    "explain authentication",
-   "authentication vs authorization"
+   "what is user authentication"
   ],
   "answers": {
    "en": "Authentication checks who you are. Authorization checks what you can access.",
@@ -4695,6 +4695,822 @@ globalThis.KNOWLEDGE31 = [
   ],
   "answers": {
    "en": "Net force equals mass times acceleration for constant mass. A 2 kg object accelerating at 3 m/s² has a net force of 6 N."
+  }
+ },
+ {
+  "id": "lesson266",
+  "questions": [
+   "What is Internet?",
+   "Internet",
+   "Explain Internet",
+   "Internet kya hai",
+   "Internet kya h",
+   "Internet samjha de",
+   "define Internet"
+  ],
+  "answers": {
+   "en": "The internet connects networks worldwide. A browser uses it to request web pages from other computers.",
+   "hinglish": "Internet duniya bhar ke networks ko jodta hai. Browser isi network se websites ka data mangta hai.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson267",
+  "questions": [
+   "What is WiFi?",
+   "WiFi",
+   "Explain WiFi",
+   "WiFi kya hai",
+   "WiFi kya h",
+   "WiFi samjha de",
+   "define WiFi"
+  ],
+  "answers": {
+   "en": "Wi-Fi connects devices to a local network over radio waves. The router can work even when the internet connection is down.",
+   "hinglish": "Wi-Fi device ko wireless network se jodta hai. Wi-Fi connected hone par bhi internet band ho sakta hai.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson268",
+  "questions": [
+   "What is browser?",
+   "browser",
+   "Explain browser",
+   "browser kya hai",
+   "browser kya h",
+   "browser samjha de",
+   "define browser"
+  ],
+  "answers": {
+   "en": "A browser requests web resources and displays pages. Chrome, Firefox and Edge are browsers.",
+   "hinglish": "Browser ek app hai jisme tum websites kholte ho, jaise Chrome.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson269",
+  "questions": [
+   "What is URL?",
+   "URL",
+   "Explain URL",
+   "URL kya hai",
+   "URL kya h",
+   "URL samjha de",
+   "define URL"
+  ],
+  "answers": {
+   "en": "A URL gives the address of a resource. In https://example.com/notes the domain is example.com and the path is /notes.",
+   "hinglish": "URL kisi page ya resource ka address hota hai.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson270",
+  "questions": [
+   "What is frontend?",
+   "frontend",
+   "Explain frontend",
+   "frontend kya hai",
+   "frontend kya h",
+   "frontend samjha de",
+   "define frontend"
+  ],
+  "answers": {
+   "en": "The part of an app you see and interact with. A login form is frontend UI.",
+   "hinglish": "Frontend app ka woh hissa hai jise tum dekhte aur use karte ho.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson271",
+  "questions": [
+   "What is backend?",
+   "backend",
+   "Explain backend",
+   "backend kya hai",
+   "backend kya h",
+   "backend samjha de",
+   "define backend"
+  ],
+  "answers": {
+   "en": "A backend handles server-side operations such as verifying accounts and managing saved data.",
+   "hinglish": "Backend server par logic aur data handle karta hai. 31AI mein Firebase login aur online chats sambhalta hai.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson272",
+  "questions": [
+   "What is database?",
+   "database",
+   "Explain database",
+   "database kya hai",
+   "database kya h",
+   "database samjha de",
+   "define database"
+  ],
+  "answers": {
+   "en": "An organized collection of related data. A student database can hold roll numbers and marks.",
+   "hinglish": "Database related data ko organize karke rakhta hai, jaise students ke roll numbers aur marks.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson273",
+  "questions": [
+   "What is server?",
+   "server",
+   "Explain server",
+   "server kya hai",
+   "server kya h",
+   "server samjha de",
+   "define server"
+  ],
+  "answers": {
+   "en": "A server responds to requests from clients. It can be a program running on a computer.",
+   "hinglish": "Server request ka response deta hai. Jaise browser ki request par website ki file bhejna.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson274",
+  "questions": [
+   "What is cloud computing?",
+   "cloud computing",
+   "Explain cloud computing",
+   "cloud computing kya hai",
+   "cloud computing kya h",
+   "cloud computing samjha de",
+   "define cloud computing"
+  ],
+  "answers": {
+   "en": "Cloud computing delivers resources such as storage and processing over a network on demand.",
+   "hinglish": "Cloud computing mein remote servers ki storage ya processing use karte hain.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson275",
+  "questions": [
+   "What is GitHub?",
+   "GitHub",
+   "Explain GitHub",
+   "GitHub kya hai",
+   "GitHub kya h",
+   "GitHub samjha de",
+   "define GitHub"
+  ],
+  "answers": {
+   "en": "GitHub hosts Git repositories for collaboration and version history.",
+   "hinglish": "GitHub par Git projects store aur share karte hain.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson276",
+  "questions": [
+   "What is Git push?",
+   "Git push",
+   "Explain Git push",
+   "Git push kya hai",
+   "Git push kya h",
+   "Git push samjha de",
+   "define Git push"
+  ],
+  "answers": {
+   "en": "git push sends local commits to a remote repository. Check the branch with git status first.",
+   "hinglish": "Git push se local commits remote repo par jaate hain. Pehle git status se branch check karo.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson277",
+  "questions": [
+   "What is Vercel?",
+   "Vercel",
+   "Explain Vercel",
+   "Vercel kya hai",
+   "Vercel kya h",
+   "Vercel samjha de",
+   "define Vercel"
+  ],
+  "answers": {
+   "en": "A platform for deploying web applications. Check the build log and project root when deployment fails.",
+   "hinglish": "Vercel website ko online host karta hai. Build error aaye toh pehli error line dekho.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson278",
+  "questions": [
+   "What is Firestore?",
+   "Firestore",
+   "Explain Firestore",
+   "Firestore kya hai",
+   "Firestore kya h",
+   "Firestore samjha de",
+   "define Firestore"
+  ],
+  "answers": {
+   "en": "A document database that groups documents into collections. In 31AI each account stores its chats under its own user ID.",
+   "hinglish": "Firestore data ko collections aur documents mein rakhta hai.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson279",
+  "questions": [
+   "What is RAM?",
+   "RAM",
+   "Explain RAM",
+   "RAM kya hai",
+   "RAM kya h",
+   "RAM samjha de",
+   "define RAM"
+  ],
+  "answers": {
+   "en": "Working memory holds data that programs need right now. Its contents normally disappear when power is removed.",
+   "hinglish": "RAM running apps ka temporary data rakhti hai. Power off hone par data chala jaata hai.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson280",
+  "questions": [
+   "What is ROM?",
+   "ROM",
+   "Explain ROM",
+   "ROM kya hai",
+   "ROM kya h",
+   "ROM samjha de",
+   "define ROM"
+  ],
+  "answers": {
+   "en": "Read-only memory keeps information without power. It can contain firmware.",
+   "hinglish": "ROM bina power ke data rakh sakti hai. Isme firmware ho sakta hai.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson281",
+  "questions": [
+   "What is CPU?",
+   "CPU",
+   "Explain CPU",
+   "CPU kya hai",
+   "CPU kya h",
+   "CPU samjha de",
+   "define CPU"
+  ],
+  "answers": {
+   "en": "The central processing unit runs program instructions, including arithmetic and control operations.",
+   "hinglish": "CPU program ki instructions execute karta hai.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson282",
+  "questions": [
+   "What is GPU?",
+   "GPU",
+   "Explain GPU",
+   "GPU kya hai",
+   "GPU kya h",
+   "GPU samjha de",
+   "define GPU"
+  ],
+  "answers": {
+   "en": "A graphics processing unit performs many operations in parallel. This is useful for graphics and model computations.",
+   "hinglish": "GPU bahut saari calculations parallel mein kar sakta hai.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson283",
+  "questions": [
+   "What is SSD?",
+   "SSD",
+   "Explain SSD",
+   "SSD kya hai",
+   "SSD kya h",
+   "SSD samjha de",
+   "define SSD"
+  ],
+  "answers": {
+   "en": "A solid-state drive stores files in nonvolatile memory and has no moving disk platter.",
+   "hinglish": "SSD permanent storage hai. Isme rotating disk nahi hoti.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson284",
+  "questions": [
+   "What is software?",
+   "software",
+   "Explain software",
+   "software kya hai",
+   "software kya h",
+   "software samjha de",
+   "define software"
+  ],
+  "answers": {
+   "en": "Programs and instructions that run on a computer. A calculator app is software.",
+   "hinglish": "Computer par chalne wale programs ko software kehte hain.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson285",
+  "questions": [
+   "What is hardware?",
+   "hardware",
+   "Explain hardware",
+   "hardware kya hai",
+   "hardware kya h",
+   "hardware samjha de",
+   "define hardware"
+  ],
+  "answers": {
+   "en": "The physical parts of a computer, including its keyboard, processor and memory.",
+   "hinglish": "Computer ke physical parts hardware hote hain.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson286",
+  "questions": [
+   "What is binary?",
+   "binary",
+   "Explain binary",
+   "binary kya hai",
+   "binary kya h",
+   "binary samjha de",
+   "define binary"
+  ],
+  "answers": {
+   "en": "A base-two number system using 0 and 1. Binary 101 equals decimal 5.",
+   "hinglish": "Binary mein sirf 0 aur 1 hote hain. 101 ka decimal value 5 hai.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson287",
+  "questions": [
+   "What is bit?",
+   "bit",
+   "Explain bit",
+   "bit kya hai",
+   "bit kya h",
+   "bit samjha de",
+   "define bit"
+  ],
+  "answers": {
+   "en": "One binary digit, either 0 or 1.",
+   "hinglish": "Bit binary ki ek digit hai, 0 ya 1.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson288",
+  "questions": [
+   "What is byte?",
+   "byte",
+   "Explain byte",
+   "byte kya hai",
+   "byte kya h",
+   "byte samjha de",
+   "define byte"
+  ],
+  "answers": {
+   "en": "A byte is eight bits. A 16-bit value occupies two bytes.",
+   "hinglish": "8 bits milkar ek byte banate hain.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson289",
+  "questions": [
+   "What is variable?",
+   "variable",
+   "Explain variable",
+   "variable kya hai",
+   "variable kya h",
+   "variable samjha de",
+   "define variable"
+  ],
+  "answers": {
+   "en": "A name used to refer to a value. In Python, age = 20 assigns 20 to age.",
+   "hinglish": "Variable kisi value ka naam hai, jaise age = 20.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson290",
+  "questions": [
+   "What is loop?",
+   "loop",
+   "Explain loop",
+   "loop kya hai",
+   "loop kya h",
+   "loop samjha de",
+   "define loop"
+  ],
+  "answers": {
+   "en": "A loop repeats instructions. A for loop can visit each element of a list.",
+   "hinglish": "Loop same code ko baar baar chalata hai.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson291",
+  "questions": [
+   "What is function?",
+   "function",
+   "Explain function",
+   "function kya hai",
+   "function kya h",
+   "function samjha de",
+   "define function"
+  ],
+  "answers": {
+   "en": "A named or anonymous unit of code that can take inputs and return a result.",
+   "hinglish": "Function reusable code ka block hota hai.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson292",
+  "questions": [
+   "What is bug?",
+   "bug",
+   "Explain bug",
+   "bug kya hai",
+   "bug kya h",
+   "bug samjha de",
+   "define bug"
+  ],
+  "answers": {
+   "en": "A defect that causes unexpected behavior. Find a reproducible example before changing code.",
+   "hinglish": "Bug ki wajah se program galat behave karta hai.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson293",
+  "questions": [
+   "What is debugging?",
+   "debugging",
+   "Explain debugging",
+   "debugging kya hai",
+   "debugging kya h",
+   "debugging samjha de",
+   "define debugging"
+  ],
+  "answers": {
+   "en": "Reproduce the issue, isolate the failing step, inspect values and test the fix.",
+   "hinglish": "Debugging mein error ka cause dhoondhkar fix aur test karte hain.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson294",
+  "questions": [
+   "What is syntax error?",
+   "syntax error",
+   "Explain syntax error",
+   "syntax error kya hai",
+   "syntax error kya h",
+   "syntax error samjha de",
+   "define syntax error"
+  ],
+  "answers": {
+   "en": "The code breaks a grammar rule of the language. Check the reported line and the line above it.",
+   "hinglish": "Code mein language ka rule toot gaya hai. Brackets aur quotes check karo.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson295",
+  "questions": [
+   "What is DSA?",
+   "DSA",
+   "Explain DSA",
+   "DSA kya hai",
+   "DSA kya h",
+   "DSA samjha de",
+   "define DSA"
+  ],
+  "answers": {
+   "en": "Data structures organize values and algorithms solve problems using them. Begin with arrays, searching and sorting.",
+   "hinglish": "DSA mein data organize karna aur efficiently problem solve karna seekhte hain.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson296",
+  "questions": [
+   "What is API key?",
+   "API key",
+   "Explain API key",
+   "API key kya hai",
+   "API key kya h",
+   "API key samjha de",
+   "define API key"
+  ],
+  "answers": {
+   "en": "A project identifier or credential used by a service. Never publish a private service credential.",
+   "hinglish": "API key service ko project pehchanne mein help karti hai. Secret key share mat karo.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson297",
+  "questions": [
+   "What is CSV?",
+   "CSV",
+   "Explain CSV",
+   "CSV kya hai",
+   "CSV kya h",
+   "CSV samjha de",
+   "define CSV"
+  ],
+  "answers": {
+   "en": "Comma-separated values store tabular text. Quoted fields can contain commas.",
+   "hinglish": "CSV text file mein rows aur columns ka data rakhti hai.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson298",
+  "questions": [
+   "What is Pandas?",
+   "Pandas",
+   "Explain Pandas",
+   "Pandas kya hai",
+   "Pandas kya h",
+   "Pandas samjha de",
+   "define Pandas"
+  ],
+  "answers": {
+   "en": "A Python library for working with tables. A DataFrame stores rows and named columns.",
+   "hinglish": "Pandas Python mein tables clean aur analyze karne ke kaam aata hai.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson299",
+  "questions": [
+   "What is NumPy?",
+   "NumPy",
+   "Explain NumPy",
+   "NumPy kya hai",
+   "NumPy kya h",
+   "NumPy samjha de",
+   "define NumPy"
+  ],
+  "answers": {
+   "en": "A Python library for numerical arrays and vectorized computations.",
+   "hinglish": "NumPy arrays aur numerical calculations ke liye use hota hai.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson300",
+  "questions": [
+   "What is dashboard?",
+   "dashboard",
+   "Explain dashboard",
+   "dashboard kya hai",
+   "dashboard kya h",
+   "dashboard samjha de",
+   "define dashboard"
+  ],
+  "answers": {
+   "en": "A view of important metrics and trends designed to answer a specific set of questions.",
+   "hinglish": "Dashboard charts aur numbers se key information ek jagah dikhata hai.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson301",
+  "questions": [
+   "What is percentage?",
+   "percentage",
+   "Explain percentage",
+   "percentage kya hai",
+   "percentage kya h",
+   "percentage samjha de",
+   "define percentage"
+  ],
+  "answers": {
+   "en": "A percentage is a fraction of 100. To get 15 percent of 200 multiply 200 by 15 then divide by 100.",
+   "hinglish": "Percent ka matlab har 100 mein se. 200 ka 15% nikalne ke liye 200 × 15 ÷ 100 karo.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson302",
+  "questions": [
+   "What is profit?",
+   "profit",
+   "Explain profit",
+   "profit kya hai",
+   "profit kya h",
+   "profit samjha de",
+   "define profit"
+  ],
+  "answers": {
+   "en": "Profit equals selling price minus cost. A cost of 80 and sale at 100 gives a profit of 20 or 25 percent of cost.",
+   "hinglish": "Selling price se cost minus karo. Cost 80 aur sale 100 hai toh profit 20 hai.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson303",
+  "questions": [
+   "What is discount?",
+   "discount",
+   "Explain discount",
+   "discount kya hai",
+   "discount kya h",
+   "discount samjha de",
+   "define discount"
+  ],
+  "answers": {
+   "en": "Subtract the discount from the original price. Try 1200 pe 20% discount.",
+   "hinglish": "Original price se chhoot minus karo. Try 1200 pe 20% discount.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson304",
+  "questions": [
+   "What is ratio?",
+   "ratio",
+   "Explain ratio",
+   "ratio kya hai",
+   "ratio kya h",
+   "ratio samjha de",
+   "define ratio"
+  ],
+  "answers": {
+   "en": "A ratio compares quantities in the same units. Divide both terms by their GCD to simplify 12:18 to 2:3.",
+   "hinglish": "Ratio do quantities ka comparison hai. 12:18 simplify karke 2:3 hota hai.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson305",
+  "questions": [
+   "What is LCM?",
+   "LCM",
+   "Explain LCM",
+   "LCM kya hai",
+   "LCM kya h",
+   "LCM samjha de",
+   "define LCM"
+  ],
+  "answers": {
+   "en": "The smallest positive integer divisible by both positive numbers. Try LCM 12 18.",
+   "hinglish": "Sabse chhota positive number jo dono se divide ho jaye. Try LCM 12 18.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson306",
+  "questions": [
+   "What is HCF?",
+   "HCF",
+   "Explain HCF",
+   "HCF kya hai",
+   "HCF kya h",
+   "HCF samjha de",
+   "define HCF"
+  ],
+  "answers": {
+   "en": "The largest positive integer dividing each value exactly. Try HCF 12 18.",
+   "hinglish": "Sabse bada number jo sabhi values ko poora divide kare.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson307",
+  "questions": [
+   "What is factorial?",
+   "factorial",
+   "Explain factorial",
+   "factorial kya hai",
+   "factorial kya h",
+   "factorial samjha de",
+   "define factorial"
+  ],
+  "answers": {
+   "en": "Multiply the whole numbers from 1 through n. By definition 0! equals 1. Try 5!",
+   "hinglish": "1 se n tak sabhi numbers ka product. Jaise 5! = 120.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson308",
+  "questions": [
+   "What is rain?",
+   "rain",
+   "Explain rain",
+   "rain kya hai",
+   "rain kya h",
+   "rain samjha de",
+   "define rain"
+  ],
+  "answers": {
+   "en": "Water vapor cools and condenses into droplets in clouds. When droplets grow enough they fall as rain.",
+   "hinglish": "Clouds mein paani ki chhoti boondein milkar badi hoti hain aur baarish ban kar girti hain.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson309",
+  "questions": [
+   "What is day and night?",
+   "day and night",
+   "Explain day and night",
+   "day and night kya hai",
+   "day and night kya h",
+   "day and night samjha de",
+   "define day and night"
+  ],
+  "answers": {
+   "en": "Earth rotates on its axis. The side facing the Sun experiences day while the opposite side experiences night.",
+   "hinglish": "Earth ghoomti hai. Sun ki taraf wale hisse mein din aur doosri taraf raat hoti hai.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson310",
+  "questions": [
+   "What is time management?",
+   "time management",
+   "Explain time management",
+   "time management kya hai",
+   "time management kya h",
+   "time management samjha de",
+   "define time management"
+  ],
+  "answers": {
+   "en": "Choose one priority, reserve a focused block and leave a short buffer. Review the result at the end of the day.",
+   "hinglish": "Ek priority choose karo. 25 minute bina distraction kaam karo, phir 5 minute ka break lo.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson311",
+  "questions": [
+   "What is self introduction?",
+   "self introduction",
+   "Explain self introduction",
+   "self introduction kya hai",
+   "self introduction kya h",
+   "self introduction samjha de",
+   "define self introduction"
+  ],
+  "answers": {
+   "en": "Start with your name and degree, describe one project and your contribution, then mention the role you want.",
+   "hinglish": "Naam aur degree se start karo. Ek project mein apna contribution batao, phir target role bolo.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson312",
+  "questions": [
+   "What is interview preparation?",
+   "interview preparation",
+   "Explain interview preparation",
+   "interview preparation kya hai",
+   "interview preparation kya h",
+   "interview preparation samjha de",
+   "define interview preparation"
+  ],
+  "answers": {
+   "en": "Pick one project and practice explaining the problem, your role, one challenge and the result in a minute.",
+   "hinglish": "Ek project ka problem, apna role, challenge aur result 1 minute mein explain karne ki practice karo.",
+   "hi": ""
+  }
+ },
+ {
+  "id": "lesson313",
+  "questions": [
+   "What is study plan?",
+   "study plan",
+   "Explain study plan",
+   "study plan kya hai",
+   "study plan kya h",
+   "study plan samjha de",
+   "define study plan"
+  ],
+  "answers": {
+   "en": "Choose one topic, learn its core idea, solve two examples and revise without looking. Try Plan SQL for 5 days.",
+   "hinglish": "Ek topic lo, do examples solve karo aur phir bina dekhe revise karo. Try Plan SQL for 5 days.",
+   "hi": ""
   }
  }
 ];

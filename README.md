@@ -1,4 +1,4 @@
-# 31AI v12 • HackwithAS
+# 31AI v13 • HackwithAS
 
 Start here. This is a static personal assistant plus 31.support. There is no AI API, paid inference, server process or npm install. The engine uses curated answers, token matching and small tools. It cannot search the internet, generate arbitrary essays or guarantee accuracy. The app is not deployed by this ZIP.
 
@@ -6,14 +6,14 @@ Start here. This is a static personal assistant plus 31.support. There is no AI 
 
 Extract the ZIP. Open the folder containing vercel.json in VS Code. Run from that folder in PowerShell.
 
-    python -m http.server 8000 --directory frontend --bind 127.0.0.1
+    python -m http.server 8000 --directory Frontend --bind 127.0.0.1
 
 Open http://127.0.0.1:8000/ for chat, /support/ for help, /admin.html for Training Studio. Keep using your previous localhost address and port if you need V9 local history. Browser storage is scoped to the exact origin. Guest mode works before Firebase setup. You can stop the test server with Ctrl+C.
 
 ## 2. Firebase Spark setup
 
 1. Open https://console.firebase.google.com/project/ai-31-ad/overview and check the existing project. Stay on Spark for the zero-cost setup.
-2. The Web app config is already in frontend/config.js. Authentication and Firestore share one Firebase app. Analytics is not initialized.
+2. The Web app config is already in Frontend/config.js. Authentication and Firestore share one Firebase app. Analytics is not initialized.
 3. Never add a service account key. If this project already serves another app, merge the 31AI rules with existing rules instead of replacing unrelated permissions.
 4. In Authentication → Sign-in method enable Email/Password. Under Authentication → Settings → Authorized domains add localhost, 127.0.0.1 if needed for your chosen local test address and the final Vercel hostname without https:// or paths.
 5. Create the default Firestore Database in production mode. In Firestore → Rules paste the complete firestore.rules from this ZIP and Publish. Vercel does not publish these rules. No Realtime Database, Storage, Functions or custom index needed.
@@ -26,7 +26,7 @@ V9 local profiles remain browser-only and unencrypted. Guest, local and Firebase
 
 ## 3. Vercel deployment
 
-1. Push this extracted project to your own private GitHub repo. Include frontend, build.cjs, vercel.json and firestore.rules. Never push a service account or a .env file.
+1. Push this extracted project to your own private GitHub repo. Include Frontend, build.cjs, vercel.json and firestore.rules. Never push a service account or a .env file.
 2. At https://vercel.com/new import that repository. Choose Other, root directory containing vercel.json, build command node build.cjs and output directory public. No package installation needed. Use Hobby for a personal non-commercial project within its limits.
 3. Deploy. Set SITE_URL in Vercel Project Settings → Environment Variables to the final production https URL without a path, then redeploy. The build also checks VERCEL_PROJECT_PRODUCTION_URL. Add the hostname to Firebase Auth. Use only a domain you control.
 4. Verify /, /about.html, /support/, /robots.txt and /sitemap.xml. The build excludes admin tools, tests and Firestore rules from public files. The production app runs while your laptop is off subject to host availability.
@@ -34,7 +34,7 @@ V9 local profiles remain browser-only and unencrypted. Guest, local and Firebase
 
 ## 4. 31.support and the widget
 
-The help center opens in a new tab at /support/. This is a label, not a purchased domain. The site includes searchable articles, troubleshooting, privacy and manual report copying. No ticket is transmitted. For a second Vercel project see the optional 31-support ZIP. Set window.supportURL in frontend/config.js to the full published HTTPS support address if using that option. A literal custom domain needs ownership and DNS setup.
+The help center opens in a new tab at /support/. This is a label, not a purchased domain. The site includes searchable articles, troubleshooting, privacy and manual report copying. No ticket is transmitted. For a second Vercel project see the optional 31-support ZIP. Set window.supportURL in Frontend/config.js to the full published HTTPS support address if using that option. A literal custom domain needs ownership and DNS setup.
 
 To embed, replace YOUR-HOST and paste before the host site's closing body tag.
 
@@ -44,9 +44,7 @@ The embedded view is guest chat. A host's CSP or browser storage restrictions ca
 
 ## 5. Train more answers
 
-Training Studio is a local authoring page, excluded by the Vercel build. Open /admin.html locally. Search, edit or delete a topic, add question variants one per line, and give at least one verified answer. Add translations for Hindi and Hinglish. Missing translations fall back to an available language. Test the wording, export JSON as backup, export knowledge.js, replace frontend/knowledge.js, reload and redeploy. If your browser renames the download, restore the exact filename. Import replaces the whole draft after confirmation. Never include secrets. Reloading the studio can restore an earlier browser draft, so keep backups. The seeded library contains 266 entries with 2,152 variants including 118 chemical elements. Personal identity and calculator tools run before FAQs.
-
-Try “Quiz me”, “show answer”, “SQL kya hai”, “18% of 1500”, “10 km to miles”, “Plan SQL for 5 days” and “Summarize: ” followed by text. Summaries extract up to two sentences. Plans use a template. The creator bio uses public-facing information only.
+Read START-HERE.md. Run node train.cjs for direct writes. With a plain static server the editor stores a browser-only draft. Only public content belongs in the knowledge file. The starter library has 314 entries and 2,488 phrases. The local training editor accepts up to 500 entries. Free-form chat is supported through patterns, local history and retrieval. No training data is sent to external AI providers.
 
 ## 6. Test and build
 
@@ -64,4 +62,3 @@ Keep the original V10.1 backup. This is a complete replacement project with the 
 - Ctrl + K searches chat history. Ctrl + I creates a new chat. Shift + Enter adds a line. On small screens the panel opens from the menu.
 - Add notes reads one UTF-8 .txt or .md file up to 250 KB. Type a keyword to find up to three passages or Summarize to extract important sentences. Passage numbers refer to the split text. Remove the file before unrelated questions. Selected excerpts appear in chat history, including cloud history after confirmation.
 - Try Compare stack and queue, Explain binary search then Example do, Python Fibonacci code, (1250 + 350) * 0.18 or Convert 1010 from binary to decimal. Code examples are predefined Python snippets, not an execution environment. Available topics include Fibonacci, factorial, prime numbers, palindrome, binary search, bubble sort and reverse string.
-- If you trained V10 locally, export its draft JSON before switching. The V11 editor uses a separate draft key. JSON import replaces the draft. Merge your own entries first if you want to keep the V11 starter library.

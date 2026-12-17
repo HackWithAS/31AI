@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 const ctx=vm.createContext({});
-for(const f of ['knowledge','tools','training'])vm.runInContext(fs.readFileSync('frontend/'+f+'.js','utf8'),ctx);
+for(const f of ['knowledge','tools','training'])vm.runInContext(fs.readFileSync('Frontend/'+f+'.js','utf8'),ctx);
 const tutor=vm.runInContext('Tutor31',ctx);
 const ask=(q,h=[])=>tutor.ask(q,h,ctx.KNOWLEDGE31)||ctx.Training31.answer(q,h,ctx.KNOWLEDGE31);
 assert.match(ask('Compare stack and queue').reply,/First in, first out/);

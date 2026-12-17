@@ -7,7 +7,7 @@ const sdk={
   get:async k=>({data:()=>docs.get(k)}),set:(k,v)=>docs.set(k,v),delete:k=>docs.delete(k)
  })}
 };
-const code=fs.readFileSync(__dirname+'/../frontend/cloud.js','utf8').replace('async function start(){','async function start(){return sdk=mock;');
+const code=fs.readFileSync(__dirname+'/../Frontend/cloud.js','utf8').replace('async function start(){','async function start(){return sdk=mock;');
 const api=vm.runInNewContext(code+';Cloud31',{mock:sdk,document:{querySelector:()=>status},confirm:()=>true});
 (async()=>{
  const save=id=>api.save({active:id,limits:{chats:1,messages:10},chats:[{id,title:'Test',messages:[]}]});

@@ -19,6 +19,6 @@ $('#query').oninput=search;search();
 if(location.hash==='#privacy'){$('#privacy details').open=true;$('#privacy').scrollIntoView()}
 $('#copy').onclick=async()=>{
  const text=$('#issue').value.trim();if(!text)return $('#result').textContent='Describe the issue first.';
- try{await navigator.clipboard.writeText('31AI v12 • '+text);$('#result').textContent='Report copied. You can now share it.'}
+ try{await navigator.clipboard.writeText('31AI v13 • '+text);$('#result').textContent='Report copied. You can now share it.'}
  catch{$('#issue').select();$('#result').textContent='Copy the selected text manually.'}
 };

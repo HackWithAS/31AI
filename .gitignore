@@ -4,3 +4,5 @@ public/
 *.log
 .vercel/
 *serviceAccount*.json
+.knowledge-backup
+Frontend/knowledge.js.*.tmp

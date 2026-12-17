@@ -53,7 +53,7 @@ async function send(v,again){
  const selectedNote=note;const text=v.trim();if(!text||busy||text.length>1000)return;if(history.length>=limits.messages-2&&!confirm("Message limit reached soon. Oldest messages will be removed. Continue?"))return;busy=true;lock(true);
  if(note&&cloud&&!confirm('Your question and matching excerpts will be saved to Firebase. The file itself stays on this device. Continue?')){busy=false;lock(false);return}B.classList.toggle('empty',false);if(!again){add({text,sender:'user'});input.value='';grow()}
  const t=el('div','row'),d=el('div','bubble dots');d.append(el('i'),el('i'),el('i'));t.append(el('span','av','31'),d);box.append(t);scroll();
- try{await new Promise(resolve=>setTimeout(resolve,220));const d=selectedNote?Tutor31.notes(selectedNote.text,text):personal(text,display,history)||Tutor31.ask(text,history,KNOWLEDGE31)||Training31.answer(text,history,window.KNOWLEDGE31||[])||Assistant31.reply(text,history)||fallback31(text);t.remove();add({text:d.reply,sender:'bot',source:d.source,intent:d.intent},true);while(box.children.length>history.filter(m=>m.ts||m.text!==welcome.text).length)box.firstChild.remove()}catch{t.remove();add({text:'Unable to process this message. Please retry.',sender:'bot'})}finally{busy=false;lock(false);if(!matchMedia('(max-width:820px)').matches)input.focus()}}
+ try{await new Promise(resolve=>setTimeout(resolve,220));const d=selectedNote?Tutor31.notes(selectedNote.text,text):Brain31.respond(text,history,display,KNOWLEDGE31);t.remove();add({text:d.reply,sender:'bot',source:d.source,intent:d.intent,...(Number.isFinite(d.value)?{value:d.value}:{})},true);while(box.children.length>history.filter(m=>m.ts||m.text!==welcome.text).length)box.firstChild.remove()}catch{t.remove();add({text:'Unable to process this message. Please retry.',sender:'bot'})}finally{busy=false;lock(false);if(!matchMedia('(max-width:820px)').matches)input.focus()}}
 
 function grow(){input.style.height='auto';input.style.height=Math.min(input.scrollHeight,140)+'px';$('#count').textContent=input.value.length>800?input.value.length+'/1000':''}
 input.addEventListener('input',grow);
@@ -77,12 +77,6 @@ $('#status').dataset.s='ok';$('#status b').textContent='Local engine';load();
 if(new URLSearchParams(location.search).get('embed')==='1')B.classList.add('embed');
 
 $('#newchat').onclick=()=>newChat();$('#limits').onclick=()=>{if(busy)return;const c=prompt('Maximum conversations (1–50)',limits.chats);if(c===null)return;const m=prompt('Maximum messages per chat (10–100)',limits.messages);if(m===null)return;const a=Number(c),b=Number(m);if(!Number.isInteger(a)||a<1||a>50||!Number.isInteger(b)||b<10||b>100)return toast('Invalid limits');if(!confirm('Apply limits? Excess oldest chats and messages will be deleted.'))return;limits={chats:a,messages:b};chats=chats.slice(0,a);for(const x of chats)x.messages=x.messages.slice(-b);if(!chats.some(x=>x.id===active))active=chats[0].id;history=chats.find(x=>x.id===active).messages;persist();listChats();redraw()};
-function fallback31(q){
- const d=Engine31.reply(q,history,window.BUSINESS31||{});
- if(['greeting','thanks','goodbye'].includes(d.intent))return d;
- if(/^(who are you|tum kaun ho|आप कौन हैं|your name|तुम्हारा नाम क्या है|31ai)$/i.test(q.trim().replace(/[?।]/g,'')))return {reply:'I am 31AI, a personal study assistant. HackwithAS',intent:'identity',source:'local'};
- return {reply:/[\u0900-\u097f]/.test(q)?'मेरे पास इसका भरोसेमंद उत्तर नहीं है। Help लिखकर उपलब्ध विकल्प देखें।':/\b(hai|kya|bhai|batao)\b/i.test(q)?'Iska verified answer mere paas nahi hai. Help type karke options dekhein.':'I don’t have a reliable answer for this yet. Try a shorter topic or type Help.',intent:'unknown',source:'local'};
-}
 $('#filter').oninput=listChats;
 $('#help').href=window.supportURL;
 const mode=$('#mode'),notice=$('#notice'),account=$('#account');
