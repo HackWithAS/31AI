@@ -1,7 +1,11 @@
 'use strict';
 const fs=require('node:fs');
 const path=require('node:path');
-const src=path.join(__dirname,'frontend'),dest=path.join(__dirname,'public');
+const folder = ['frontend','Frontend'].find(name =>
+  fs.existsSync(path.join(__dirname,name,'index.html'))
+) || 'frontend';
+const src = path.join(__dirname,folder);
+const dest = path.join(__dirname,'public');
 function domain(input){
  const raw=(input||'').trim().replace(/^['"]|['"]$/g,'').trim();
  if(!raw||raw.startsWith('/')||raw.includes('\\')||/\s/.test(raw))return;
@@ -42,3 +46,4 @@ function build(){
 }
 if(require.main===module)build();
 module.exports={domain};
+
