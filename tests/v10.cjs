@@ -1,12 +1,21 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
 const code=file=>fs.readFileSync(__dirname+'/../Frontend/'+file+'.js','utf8');
 const nodes=new Map(),storage=new Map(), byId=s=>{if(!nodes.has(s))nodes.set(s,node());return nodes.get(s)};
-function node(){return {setAttribute(){},children:[],value:'',classList:{add(){},remove(){},toggle(){},contains(){return false}},dataset:{},style:{},addEventListener(){},focus(){},querySelector(){return null},querySelectorAll(){return []},append(...args){this.children.push(...args);for(const a of args)if(typeof a==='object')a.remove=()=>this.children.splice(this.children.indexOf(a),1)},get firstChild(){return this.children[0]},replaceChildren(...items){this.children=items},open:false,close(){this.open=false},showModal(){this.open=true}}}
-const c=vm.createContext({console,crypto,TextEncoder,URLSearchParams,location:{search:''},document:{body:node(),querySelector:byId,querySelectorAll:()=>[],addEventListener(){},createElement:node,createDocumentFragment:node},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},matchMedia:()=>({matches:true}),setInterval(){},clearInterval(){},setTimeout:(fn,ms)=>ms>=1000?0:setTimeout(fn,ms),clearTimeout,addEventListener(){},confirm:()=>true});
+function node(){
+ const listeners=new Map();
+ return {setAttribute(){},children:[],value:'',classList:{add(){},remove(){},toggle(){},contains(){return false}},dataset:{},style:{},isConnected:true,
+  addEventListener(type,fn,opts){const group=listeners.get(type)||[];group.push({fn,once:opts?.once});listeners.set(type,group)},
+  focus(){},querySelector(){return null},querySelectorAll(){return []},append(...args){this.children.push(...args);for(const a of args)if(typeof a==='object')a.remove=()=>this.children.splice(this.children.indexOf(a),1)},get firstChild(){return this.children[0]},replaceChildren(...items){this.children=items},
+  open:false,close(){this.open=false;const group=listeners.get('close')||[];listeners.set('close',group.filter(e=>!e.once));group.forEach(e=>e.fn())},showModal(){this.open=true}
+ };
+}
+const FormData=class{constructor(form){return Object.entries(form.testFields||{})}};
+const c=vm.createContext({console,crypto,TextEncoder,URLSearchParams,FormData,location:{search:''},document:{body:node(),querySelector:byId,querySelectorAll:()=>[],addEventListener(){},createElement:node,createDocumentFragment:node},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},matchMedia:()=>({matches:true}),setInterval(){},clearInterval(){},setTimeout:(fn,ms)=>ms>=1000?0:setTimeout(fn,ms),clearTimeout,addEventListener(){},confirm:()=>true});
 c.window=c;
 const run=x=>vm.runInContext(x,c);
-for(const f of ['knowledge','training','engine','business','accounts','assistant','config','skills','tools','calc','brain'])run(code(f));
-run("const Cloud31={restore:async()=>null,watchSignOut(){},login:async(email)=>({name:email.split('@')[0],chats:[]}),logout:async()=>true,save:async()=>{},token:async()=>null}");
+for(const f of ['knowledge','training','engine','business','accounts','assistant','config','skills','tools','calc','conversation15','brain'])run(code(f));
+run("const Cloud31={restore:async()=>null,watchSignOut(){},login:async(email)=>({name:email.split('@')[0],email,uid:'test',chats:[]}),logout:async()=>true,save:async()=>{},token:async()=>null,setName:async(name)=>name}");
+run("globalThis.WebSearch31={refreshKnowledge:async()=>{},approvedReply:()=>null,lookupDetailed:async(q)=>({text:'Simulated verifiable sources for '+q,reviewQueued:true})}");
 run(code('script'));
 (async()=>{
  assert.equal(run('Training31.validate(KNOWLEDGE31).length')>=1,true);
@@ -43,8 +52,32 @@ run(code('script'));
  byId('#username').value='Neha@example.test';byId('#password').value='test-1234';
  await byId('#authform').onsubmit({target:node(),submitter:{value:'login'},preventDefault(){}});
  assert.equal(run('display'),'Neha');assert.equal(run('cloud'),true);assert.equal(byId('#auth').open,false);
+ byId('#account').onclick();
+ assert.equal(byId('#account-menu').open,true);
+ assert.equal(byId('#account-email').textContent,'Neha@example.test');
+ const rename=byId('#edit-account-name').onclick();
+ assert.equal(byId('#action15').open,true);
+ byId('#action15-form').testFields={name:'Neha S'};
+ byId('#action15-form').onsubmit({preventDefault(){}});
+ await rename;
+ assert.equal(run('display'),'Neha S');
+ const search=byId('#v14Search').onclick();
+ assert.equal(byId('#action15-title').textContent,'Search the web');
+ byId('#action15-form').testFields={question:'Photosynthesis'};
+ byId('#action15-form').onsubmit({preventDefault(){}});
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(byId('#action15-title').textContent,'Search a public topic?');
+ byId('#action15-form').testFields={};
+ byId('#action15-form').onsubmit({preventDefault(){}});
+ await search;
+ assert.match(run("history.at(-1).text"),/Simulated verifiable sources.*Photosynthesis/s);
+ assert.match(run("history.at(-1).text"),/Saved for owner review/);
  for(let i=0;i<6;i++)await run("send('3 + 5')");
  assert.match(run("history.at(-1).text"),/= 8/);
- await byId('#account').onclick();assert.equal(run('profile'),'guest');assert.equal(run('active'),null);
- console.log('Identity, profile compatibility, English greetings, guest gate, idle home and signed-in chat passed in simulated DOM.');
+ byId('#account').onclick();
+ const logout=byId('#account-logout').onclick();
+ assert.equal(byId('#action15-title').textContent,'Sign out?');
+ byId('#action15-form').testFields={};byId('#action15-form').onsubmit({preventDefault(){}});
+ await logout;assert.equal(run('profile'),'guest');assert.equal(run('active'),null);
+ console.log('Identity, profile compatibility, English greetings, guest gate, idle home signed-in chat, profile editing and explicit web search passed in simulated DOM.');
 })().catch(e=>{console.error(e);process.exitCode=1});

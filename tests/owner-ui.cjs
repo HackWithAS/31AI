@@ -1,0 +1,37 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const html=fs.readFileSync('Frontend/owner/index.html','utf8');
+const script=fs.readFileSync('Frontend/owner/owner.mjs','utf8');
+const css=fs.readFileSync('Frontend/owner/owner.css','utf8');
+(async()=>{
+ const ui=await import('../Frontend/owner/owner.mjs');
+ const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
+ assert.equal(ids.length,new Set(ids).size);
+ for(const match of script.matchAll(/(?:\$|text)\('([^']+)'(?:[,)]|$)/g))assert.ok(ids.includes(match[1]),'Missing '+match[1]);
+ for(const link of html.matchAll(/\b(?:for|aria-labelledby)="([^"]+)"/g))assert.ok(ids.includes(link[1]),'Missing aria target '+link[1]);
+ assert.doesNotMatch(script,/\b(?:alert|confirm|prompt)\s*\(/);
+ assert.doesNotMatch(script,/\binnerHTML\b/);
+ assert.match(css,/\[hidden\]\{display:none!important\}/);
+ assert.match(html,/<form id="signIn" class="auth-form" novalidate hidden>/);
+ assert.match(html,/<section id="workspace" [^>]* hidden>/);
+ assert.equal(ui.sourceURL('javascript:alert(1)'),'');
+ assert.equal(ui.sourceURL('https://name:pw@nasa.gov/path'),'');
+ assert.equal(ui.sourceURL('https://192.168.1.1/'),'');
+ assert.equal(ui.sourceURL('https://www.nasa.gov/resource#x'),'https://www.nasa.gov/resource');
+ assert.deepEqual(ui.mutationFor('review',{id:'a',question:'not editable',answer:' My answer '},true),{action:'accept',id:'a',answer:'My answer'});
+ assert.deepEqual(ui.mutationFor('new',{question:' What is SQL? ',answer:' My answer '},false),{action:'upsert',question:'What is SQL?',answer:'My answer',published:false});
+ assert.deepEqual(ui.mutationFor('edit',{id:'a',question:'Why?',answer:'Answer'},true),{action:'upsert',id:'a',question:'Why?',answer:'Answer',published:true});
+ let requests=0;
+ const call=async(path,opts)=>{
+  requests++;assert.equal(path,'/api/knowledge');assert.equal(opts.credentials,'omit');assert.equal(opts.redirect,'error');assert.equal(opts.headers.Authorization,'Bearer signed-test-token');assert.deepEqual(JSON.parse(opts.body),{action:'list'});
+  return {ok:true,json:async()=>({items:[{id:'a'}],pending:[]})};
+ };
+ await assert.rejects(()=>ui.adminRequest({emailVerified:false,getIdToken:async()=>{throw Error('must not execute')}},{action:'list'},call),{code:'sign_in'});
+ assert.equal(requests,0);
+ const owner={emailVerified:true,getIdToken:async()=> 'signed-test-token'};
+ assert.equal((await ui.adminRequest(owner,{action:'list'},call)).items[0].id,'a');
+ assert.equal(requests,1);
+ await assert.rejects(()=>ui.adminRequest(owner,{action:'list'},async()=>({ok:false,status:403,json:async()=>({error:'forbidden'})})),{code:'forbidden'});
+ assert.match(ui.prettyError({code:'forbidden'}),/owner allowlist/);
+ console.log('V15 owner view: dedicated in-site forms, safe source links, admin-only same-origin requests and mutation shapes passed.');
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -20,7 +20,7 @@ function build(){
  const origin=domain(process.env.SITE_URL)||domain(process.env.VERCEL_PROJECT_PRODUCTION_URL)||domain(process.env.VERCEL_URL);
  if(!domain(process.env.SITE_URL)&&process.env.SITE_URL)console.warn('Ignoring malformed SITE_URL. Using Vercel domain if available.');
  const pages=['','about.html','support/'];
- const required=['index.html','about.html','support/index.html','support/help.js','support/help.css','icon.svg','config.js','script.js','style.css','cloud.js','widget.js'];
+ const required=['index.html','about.html','support/index.html','support/help.js','support/help.css','icon.svg','config.js','script.js','style.css','cloud.js','widget.js','owner/index.html','owner/owner.css','owner/owner.mjs'];
  const home=path.join(src,'index.html');
  if(fs.existsSync(home))for(const [,name] of fs.readFileSync(home,'utf8').matchAll(/<script[^>]*src="([^"]+)"/g))required.push(name);
  const absent=required.filter(name=>!fs.existsSync(path.join(src,name)));
@@ -38,7 +38,7 @@ function build(){
   const tags=canonical+'<link rel="icon" href="/icon.svg"><meta property="og:type" content="website"><meta property="og:title" content="'+title+'"><meta property="og:description" content="'+description+'"><meta name="twitter:card" content="summary"><script type="application/ld+json">'+JSON.stringify(json)+'</script>';
   fs.writeFileSync(file,html.replace('</head>',()=>tags+'</head>'));
  }
- fs.writeFileSync(path.join(dest,'robots.txt'),'User-agent: *\nAllow: /\n'+(origin?'Sitemap: '+origin+'/sitemap.xml\n':''));
+ fs.writeFileSync(path.join(dest,'robots.txt'),'User-agent: *\nAllow: /\nDisallow: /owner/\n'+(origin?'Sitemap: '+origin+'/sitemap.xml\n':''));
  const map=path.join(dest,'sitemap.xml');
  if(origin)fs.writeFileSync(map,'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+pages.map(p=>'<url><loc>'+origin+'/'+p+'</loc></url>').join('')+'</urlset>');
  else fs.rmSync(map,{force:true});

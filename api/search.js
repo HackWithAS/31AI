@@ -1,6 +1,7 @@
 'use strict';
 const {verify,createHash}=require('node:crypto');
 const CERTS='https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com';
+const K=require('../lib/knowledge-store.js');
 const SEARCH='https://google.serper.dev/search';
 let certificates={}, certUntil=0;
 const safeText=(v,max)=>typeof v==='string'?v.replace(/<[^>]*>|https?:\/\/\S+/gi,' ').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069`~*]/g,' ').replace(/\s+/g,' ').trim().slice(0,max):'';
@@ -97,6 +98,38 @@ async function allowed(uid,env,io=fetch,now=Date.now()){
  if(result!==0&&result!==1)throw Error('Quota response');
  return result===1;
 }
+// Wikipedia is a fixed, unaffiliated fallback. In-memory limits apply per
+// server instance only; paid Serper calls always require distributed limits.
+let memory={hour:0,total:0,users:new Map()};
+function wikiAllowed(uid,now=Date.now()){
+ const hour=Math.floor(now/3600000);
+ if(memory.hour!==hour)memory={hour,total:0,users:new Map()};
+ const n=memory.users.get(uid)||0;
+ if(n>=4||memory.total>=80)return false;
+ memory.total++;memory.users.set(uid,n+1);
+ return true;
+}
+async function wikipedia(q,io){
+ const lang=/[\u0900-\u097f]/.test(q)?'hi':'en';
+ const u=new URL('https://'+lang+'.wikipedia.org/w/api.php');
+ u.search=new URLSearchParams({action:'query',list:'search',srsearch:q.replace(/[\":]/g,' '),srnamespace:'0',srlimit:'5',format:'json',formatversion:'2'});
+ const res=await io(u.href,{headers:{'User-Agent':'31AI/15 (https://github.com/HackWithAS/31AI; public knowledge search)'},signal:AbortSignal.timeout(3800),redirect:'error'});
+ if(!res.ok)throw Error('Wikipedia unavailable');
+ const data=await res.json();
+ const hits=Array.isArray(data?.query?.search)?data.query.search:[];
+ const organic=hits.filter(x=>Number.isSafeInteger(x?.pageid)&&x.pageid>0&&typeof x.title==='string').map(x=>({title:x.title,snippet:x.snippet,link:'https://'+lang+'.wikipedia.org/wiki/'+encodeURIComponent(x.title.replace(/ /g,'_'))}));
+ return {...filter(organic,q),cacheable:false,provider:'wikipedia'};
+}
+// Only generic educational topics enter the durable queue. Other requests
+// may still get an on-demand response without being saved as training material.
+const teachable=/^(?:what (?:is|are) |define |explain )?(?:photosynthesis|mitosis|meiosis|osmosis|gravity|newton[’']?s laws|periodic table|binary search|merge sort|quicksort|recursion|data structures|regular expressions|big o notation|sql joins|database normalization|acid properties|html|css|javascript|python|http|https|dns)(?:\s+(?:definition|meaning|overview|basics|examples?|kya (?:hai|h)|ka matlab))?\s*[?.!]*$/i;
+async function queue(q, result, env, io){
+ if(!teachable.test(q)||result.cacheable!==true||result.sources.length<2||transient.test(q)||sensitive.test(q))return false;
+ const answer=result.sources[0].snippet;
+ if(sensitive.test(answer)||/(?:\.\.\.|…)\s*$/.test(answer)||result.sources.some(x=>sensitive.test(x.title)))return false;
+ const row={id:K.idFor(q),question:q,answer,sources:result.sources.map(({title,url})=>({title,url})),updatedAt:Date.now()};
+ try{return (await K.run('candidate',row,env,io)).enqueued===true;}catch{return false;}
+}
 function createHandler(env=process.env,io=fetch){
  return async function search(req,res){
   res.setHeader('Cache-Control','no-store');
@@ -106,7 +139,7 @@ function createHandler(env=process.env,io=fetch){
   if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return respond(415,{error:'content_type'});
   if(Number(req.headers['content-length'])>2300)return respond(413,{error:'oversize'});
   if(req.headers['sec-fetch-site']&&!['same-origin','none'].includes(req.headers['sec-fetch-site']))return respond(403,{error:'origin'});
-  if(!env.SERPER_API_KEY||!env.FIREBASE_PROJECT_ID||!env.UPSTASH_REDIS_REST_URL||!env.UPSTASH_REDIS_REST_TOKEN)return respond(503,{error:'unconfigured'});
+  if(!env.FIREBASE_PROJECT_ID)return respond(503,{error:'unconfigured'});
   let body=req.body;
   if(typeof body==='string'){if(body.length>2300)return respond(413,{error:'oversize'});try{body=JSON.parse(body);}catch{return respond(400,{error:'query'});}}
   const q=cleanQuery(body?.query);
@@ -115,14 +148,21 @@ function createHandler(env=process.env,io=fetch){
   try{
    const uid=await verifiedUser(token,env.FIREBASE_PROJECT_ID,io);
    if(!uid)return respond(401,{error:'sign_in'});
-   if(!await allowed(uid,env,io))return respond(429,{error:'rate_limit'});
+   const redis=K.configured(env);
+   if(!(redis?await allowed(uid,env,io):wikiAllowed(uid)))return respond(429,{error:'rate_limit'});
+   if(!redis||!env.SERPER_API_KEY){
+    if(transient.test(q))return respond(503,{error:'unconfigured'});
+    try{return respond(200,await wikipedia(q,io));}catch{return respond(503,{error:'provider'});}
+   }
    const upstream=await io(SEARCH,{method:'POST',headers:{'X-API-KEY':env.SERPER_API_KEY,'Content-Type':'application/json'},
      body:JSON.stringify({q,num:10,gl:'in',...( /[\u0900-\u097f]/.test(q)?{hl:'hi'}:{hl:'en'})}),signal:AbortSignal.timeout(3900),redirect:'error'});
    if(!upstream.ok)return respond(503,{error:'provider'});
    const data=await upstream.json();
-   return respond(200,filter(data.organic,q));
+   const result=filter(data.organic,q);
+   const reviewQueued=await queue(q,result,env,io);
+   return respond(200,{...result,provider:'serper',reviewQueued});
   }catch{return respond(503,{error:'unavailable'});}
  };
 }
 module.exports=createHandler();
-module.exports.test={cleanQuery,publicUrl,filter,verifiedUser,allowed,createHandler};
+module.exports.test={cleanQuery,publicUrl,filter,verifiedUser,allowed,createHandler,wikipedia,queue};

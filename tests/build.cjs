@@ -19,7 +19,8 @@ try{
   assert.equal(fs.existsSync(path.join(output,'sitemap.xml')),Boolean(expected));
   if(expected)assert(html.includes('rel="canonical" href="'+expected+'/"'));
   for(const file of ['admin.html','admin.js','admin.css','firestore.rules'])assert(!fs.existsSync(path.join(output,file)));
-  for(const file of ['index.html','support/index.html','about.html','config.js','tools.js','script.js'])assert(fs.existsSync(path.join(output,file)));
+  for(const file of ['index.html','support/index.html','about.html','config.js','tools.js','script.js','owner/index.html','owner/owner.mjs'])assert(fs.existsSync(path.join(output,file)));
  }
+ assert(fs.readFileSync(path.join(output,'robots.txt'),'utf8').includes('Disallow: /owner/'));
  console.log('7 clean build variants passed.');
 }finally{fs.rmSync(tmp,{recursive:true,force:true})}
