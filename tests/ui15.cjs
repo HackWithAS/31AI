@@ -1,0 +1,16 @@
+'use strict';
+const assert=require('node:assert/strict');
+const read=file=>require('node:fs').readFileSync(require('node:path').join(__dirname,'..','Frontend',file),'utf8');
+const html=read('index.html'), css=read('style.css'), ui=read('script.js'), cloud=read('cloud.js');
+const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+assert.equal(new Set(ids).size,ids.length);
+for(const id of ['auth','account','account-menu','account-email','account-settings','edit-account-name','account-logout','guest-settings15','settings15','look','theme','limits','action15','action15-title','action15-fields','action15-cancel','action15-submit','resend15','v14Mic','v14Search'])assert.ok(ids.includes(id),id);
+assert.match(html, /<div id="attachment" hidden>/);
+assert.match(css, /#attachment\[hidden\]\{display:none!important\}/);
+assert.doesNotMatch(ui+'\n'+cloud,/\b(?:alert|prompt|confirm)\s*\(/);
+assert.match(html, /conversation15\.js".*brain\.js"/);
+assert.match(cloud, /async setName\(name\)/);
+assert.match(cloud, /async resend\(email,password\)/);
+assert.match(ui, /data\.email/);
+assert.match(ui, /session|Cloud31\.restore/);
+console.log('V15 account controls, in-site dialogs, scripts, and hidden attachment markup checked.');
