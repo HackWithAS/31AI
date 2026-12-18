@@ -3,7 +3,7 @@ const rd=k=>{try{return localStorage.getItem(k)}catch{return null}},wr=(k,v)=>{t
 const welcome={text:'Hello! Welcome to 31AI. How can I assist you today?',sender:'bot'};
 let history=[welcome],busy=false,typer,gt,tt,ct;
 let note=null;
-let cloud=false,display='',profile='guest', chats=[], active=null, limits={chats:50,messages:100};
+let cloud=false,display='',accountEmail='',profile='guest', chats=[], active=null, limits={chats:50,messages:100};
 const storeKey=()=> '31ai-v9:'+profile;
 function persist(){if(cloud)return Cloud31.save({chats,active,limits});try{localStorage.setItem(storeKey(),JSON.stringify({chats,active,limits}))}catch{toast('Storage full or unavailable. Export your chat.')}}
 function load(){
@@ -18,14 +18,43 @@ function newChat(){
  if(busy)return;
  $('#filter').value='';home();
 }
-function startChat(){
+function ask31(title, description='', fields=[], accept='Continue'){
+ const dialog=$('#action15'), form15=$('#action15-form'), holder=$('#action15-fields');
+ if(dialog.open)return Promise.resolve(null);
+ const returnFocus=document.activeElement;
+ $('#action15-title').textContent=title;$('#action15-description').textContent=description;
+ holder.replaceChildren();
+ for(const field of fields){
+  const label=document.createElement('label'), control=document.createElement('input');
+  label.append(field.label);control.name=field.name;control.type=field.type||'text';
+  control.value=field.value??'';control.required=true;
+  if(field.min!==undefined)control.min=field.min;
+  if(field.max!==undefined)control.max=field.max;
+  if(field.maxLength)control.maxLength=field.maxLength;
+  label.append(control);holder.append(label);
+ }
+ $('#action15-submit').textContent=accept;
+ return new Promise(resolve=>{
+  let value=null;
+  form15.onsubmit=e=>{e.preventDefault();value=Object.fromEntries(new FormData(form15));dialog.close()};
+  $('#action15-cancel').onclick=()=>dialog.close();
+  dialog.addEventListener('close',()=>{
+   form15.onsubmit=null;holder.replaceChildren();
+   if(returnFocus?.isConnected) returnFocus.focus();
+   resolve(value);
+  },{once:true});
+  dialog.showModal();(holder.querySelector('input')||$('#action15-cancel')).focus();
+ });
+}
+async function confirm31(title,description,accept){return Boolean(await ask31(title,description,[],accept))}
+async function startChat(){
  if(active)return true;
- if(chats.length>=limits.chats&&!confirm('Chat limit reached. Creating a new chat will delete the oldest chat. Continue?'))return false;
+ if(chats.length>=limits.chats&&!await confirm31('Chat limit reached','Creating a new chat will delete the oldest chat.','Create chat'))return false;
  active=crypto.randomUUID();history=[{...welcome}];
  chats.unshift({id:active,title:'New chat',messages:history});chats=chats.slice(0,limits.chats);
  return true;
 }
-function listChats(){updateTitle();const list=document.querySelector('#chatlist');list.replaceChildren();for(const c of chats){if(![c.title,...c.messages.map(m=>m.text)].join(' ').toLowerCase().includes($('#filter').value.toLowerCase()))continue;const row=document.createElement('div');const b=document.createElement('button');b.textContent=c.title;b.title=c.title;b.className=c.id===active?'selected':'';b.onclick=()=>{if(busy)return;active=c.id;history=c.messages;persist();listChats();redraw()};const r=document.createElement('button');r.textContent='✎';r.title='Rename chat';r.onclick=()=>{const n=prompt('Chat name',c.title);if(n?.trim()){c.title=n.trim().slice(0,80);persist();listChats()}};const d=document.createElement('button');d.textContent='×';d.title='Delete chat';d.onclick=()=>{if(busy||!confirm('Delete this chat?'))return;chats=chats.filter(x=>x.id!==c.id);if(!chats.length&&cloud)chats=[{id:crypto.randomUUID(),title:'New chat',messages:[{...welcome}]}];if(active===c.id)home();persist();listChats()};row.append(b,r,d);list.append(row)}if(!list.children.length)list.append(el('p','noresults','No matching chats'))}
+function listChats(){updateTitle();const list=document.querySelector('#chatlist');list.replaceChildren();for(const c of chats){if(![c.title,...c.messages.map(m=>m.text)].join(' ').toLowerCase().includes($('#filter').value.toLowerCase()))continue;const row=document.createElement('div');const b=document.createElement('button');b.textContent=c.title;b.title=c.title;b.className=c.id===active?'selected':'';b.onclick=()=>{if(busy)return;active=c.id;history=c.messages;persist();listChats();redraw()};const r=document.createElement('button');r.textContent='✎';r.title='Rename chat';r.onclick=async()=>{if(busy)return;const n=(await ask31('Rename chat','',[{name:'name',label:'Chat name',value:c.title,maxLength:80}],'Save name'))?.name;if(n?.trim()){c.title=n.trim().slice(0,80);persist();listChats()}};const d=document.createElement('button');d.textContent='×';d.title='Delete chat';d.onclick=async()=>{if(busy||!await confirm31('Delete this chat?','This removes the chat from your history.','Delete chat'))return;chats=chats.filter(x=>x.id!==c.id);if(!chats.length&&cloud)chats=[{id:crypto.randomUUID(),title:'New chat',messages:[{...welcome}]}];if(active===c.id)home();persist();listChats()};row.append(b,r,d);list.append(row)}if(!list.children.length)list.append(el('p','noresults','No matching chats'))}
 const save=()=>{const c=chats.find(c=>c.id===active);if(c){c.messages=history;if(c.title==='New chat')c.title=history.find(m=>m.sender==='user')?.text.slice(0,48)||c.title}persist();listChats()};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const hm=t=>t?new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';
@@ -45,7 +74,7 @@ function render(m,anim){
  const row=el('div','row '+m.sender),b=el('div','bubble'),wrap=el('div','wrap'),meta=el('div','meta');
  if(m.sender==='bot')row.append(el('span','av','31'));
  if(m.ts)meta.append(el('time','',hm(m.ts)));
- if(m.source){const g=el('span','tag '+m.source,m.source==='local'?'31AI engine':m.source==='web'?'Web sources':m.source==='ai'?'Legacy AI answer':'FAQ answer');if(m.intent)g.title='Topic: '+m.intent;meta.append(g)}
+ if(m.source){const g=el('span','tag '+m.source,m.source==='local'?'31AI engine':m.source==='web'?'Web sources':m.source==='knowledge'?'Owner-approved':m.source==='ai'?'Legacy AI answer':'FAQ answer');if(m.intent)g.title='Topic: '+m.intent;meta.append(g)}
  if(m.sender==='bot'){const c=el('button','ghost','Copy');c.onclick=()=>navigator.clipboard?navigator.clipboard.writeText(m.text).then(()=>toast('Copied'),()=>toast('Copy failed')):toast('Please select the text to copy');meta.append(c)}
  wrap.append(b,meta);row.append(wrap);if(anim||busy)row.classList.add('arrive');box.append(row);
  if(anim&&m.sender==='bot'&&!motionOff()){
@@ -65,14 +94,32 @@ function redraw(){
 }
 function add(m,anim){m.ts=Date.now();history.push(m);history=history.slice(-limits.messages);if(m.sender==="bot")save();render(m,anim)}
 const lock=v=>document.querySelectorAll('#send,.topics button,#clear').forEach(b=>b.disabled=v);
-async function send(v,again){
- const selectedNote=note;const text=v.trim();if(!text||busy||text.length>1000)return;if(!cloud&&(guestRemaining()===0||advancedPrompt31(text))){promptAuth(guestRemaining()===0?'Your 5 guest messages are used. Sign in to continue.':'Sign in to use 31AI for this detailed task.');return;}if(history.length>=limits.messages-2&&!confirm("Message limit reached soon. Oldest messages will be removed. Continue?"))return;busy=true;lock(true);
- if(note&&cloud&&!confirm('Your question and matching excerpts will be saved to Firebase. The file itself stays on this device. Continue?')){busy=false;lock(false);return}if(!startChat()){busy=false;lock(false);return}touchActivity();B.classList.toggle('empty',false);if(!again){if(!cloud)useGuestMessage();add({text,sender:'user'});input.value='';grow()}
+async function send(v,again,forceWeb=false){
+ const selectedNote=note, raw=v.trim(), webCommand=raw.match(/^(?:web search|search the web|search online|google search|google pe search|google par search|web|search)\s*:\s*(.*)$/iu);
+ const explicitWeb=forceWeb||!!webCommand,text=(webCommand?.[1]??raw).trim();
+ if(busy||raw.length>1000)return;
+ if(!text){if(explicitWeb)toast('Enter a public topic to search.');return}
+ if(explicitWeb&&selectedNote){toast('Remove the attached notes before using web search.');return}
+ if(!cloud&&(guestRemaining()===0||explicitWeb||advancedPrompt31(text))){promptAuth(guestRemaining()===0?'Your 5 guest messages are used. Sign in to continue.':explicitWeb?'Sign in to use web search.':'Sign in to use 31AI for this detailed task.');return;}if(explicitWeb&&!await webConsent31())return;if(history.length>=limits.messages-2&&!await confirm31('Message limit reached soon','Oldest messages will be removed.','Send anyway'))return;busy=true;lock(true);
+ if(note&&cloud&&!await confirm31('Share selected notes?','Your question and matching excerpts will be saved to your account. The file itself stays on this device.','Send with notes')){busy=false;lock(false);return}if(!await startChat()){busy=false;lock(false);return}touchActivity();B.classList.toggle('empty',false);if(!again){if(!cloud)useGuestMessage();add({text,sender:'user'});input.value='';grow()}
  const t=el('div','row'),d=el('div','bubble dots');d.append(el('i'),el('i'),el('i'));t.append(el('span','av','31'),d);box.append(t);scroll();
  const sendAs=profile, activeWhenSent=active;
  try{await new Promise(resolve=>setTimeout(resolve,220));if(profile!==sendAs||active!==activeWhenSent){t.remove();return}let d=selectedNote?Tutor31.notes(selectedNote.text,text):Brain31.respond(text,history,display,KNOWLEDGE31);
-  if(!selectedNote&&webEnabled()&&cloud&&d?.intent==='clarify'){
-   try{const result=await window.WebSearch31?.lookup(text,()=>Cloud31.token(),{enabled:true,language:/[\u0900-\u097f]/.test(text)?'hi':/\b(kya|kaise|bhai|batao|hai)\b/i.test(text)?'hinglish':'en'});if(result?.text)d={reply:result.text,source:'web',intent:'web'}}catch{/* use local clarification */}
+  if(!selectedNote){
+   const service=window.WebSearch31;
+   if(!explicitWeb){
+    await service?.refreshKnowledge?.();
+    if(d?.intent!=='greeting'&&!Number.isFinite(d?.value))d=service?.approvedReply?.(text)||d;
+   }
+   const unknown=['clarify','unknown','needs-source','current-info'].includes(d?.intent);
+   if(cloud&&(explicitWeb||(autoWebEnabled()&&unknown))){
+    const result=await service?.lookupDetailed?.(text,()=>Cloud31.token(),{
+     enabled:true,fresh:explicitWeb,wikipediaFallback:true,language:searchLang31(text)
+    });
+    if(result?.text)d={reply:result.text+(result.reviewQueued?'\n\nSaved for owner review, not added to shared answers.':''),source:'web',intent:'web'};
+    else if(explicitWeb)d={reply:searchError31(result?.error),source:'web',intent:'web-unavailable'};
+    else if(result?.error==='unconfigured'&&d?.intent==='current-info')d={reply:searchError31('unconfigured'),source:'local',intent:'clarify'};
+   }
   }
   t.remove();if(profile!==sendAs||active!==activeWhenSent)return;add({text:d.reply,sender:'bot',source:d.source,intent:d.intent,...(Number.isFinite(d.value)?{value:d.value}:{})},true);while(box.children.length>history.filter(m=>m.ts||m.text!==welcome.text).length)box.firstChild.remove()}catch{t.remove();if(profile===sendAs&&active===activeWhenSent)add({text:'Unable to process this message. Please retry.',sender:'bot'})}finally{busy=false;lock(false);if(!matchMedia('(max-width:820px)').matches)input.focus()}}
 
@@ -93,11 +140,26 @@ $('#theme').onclick=()=>{
  if(document.startViewTransition&&!motionOff())document.startViewTransition(apply);else apply()
 };
 $('#export').onclick=()=>{const t=history.map(m=>`[${hm(m.ts)||'--'}] ${m.sender==='user'?'You':'31AI'}: ${m.text}`).join('\n\n'),a=el('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download='31ai-chat.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Chat exported')};
-$('#clear').onclick=()=>{if(!busy&&confirm('Clear all messages in this chat?')){history=[welcome];save();redraw();toast('Conversation cleared')}};
+$('#clear').onclick=async()=>{if(!busy&&await confirm31('Clear conversation?','This removes all messages in this chat.','Clear messages')){history=[welcome];save();redraw();toast('Conversation cleared')}};
 $('#status').dataset.s='ok';$('#status b').textContent='Local engine';load();
 if(new URLSearchParams(location.search).get('embed')==='1')B.classList.add('embed');
 
-$('#newchat').onclick=()=>newChat();$('#limits').onclick=()=>{if(busy)return;const c=prompt('Maximum conversations (1–50)',limits.chats);if(c===null)return;const m=prompt('Maximum messages per chat (10–100)',limits.messages);if(m===null)return;const a=Number(c),b=Number(m);if(!Number.isInteger(a)||a<1||a>50||!Number.isInteger(b)||b<10||b>100)return toast('Invalid limits');if(!confirm('Apply limits? Excess oldest chats and messages will be deleted.'))return;limits={chats:a,messages:b};chats=chats.slice(0,a);for(const x of chats)x.messages=x.messages.slice(-b);if(active&&!chats.some(x=>x.id===active)){active=null;history=[{...welcome}]}else if(active)history=chats.find(x=>x.id===active).messages;persist();listChats();redraw()};
+$('#newchat').onclick=()=>newChat();$('#limits').onclick=async()=>{
+ if(busy)return;
+ if($('#settings15').open)$('#settings15').close();
+ const next=await ask31('Chat limits','Lower limits remove the oldest chats and messages.',[
+  {name:'chats',label:'Maximum conversations (1–50)',type:'number',value:limits.chats,min:1,max:50},
+  {name:'messages',label:'Maximum messages per chat (10–100)',type:'number',value:limits.messages,min:10,max:100}
+ ],'Apply limits');
+ if(!next)return;
+ const a=Number(next.chats),b=Number(next.messages);
+ if(!Number.isInteger(a)||a<1||a>50||!Number.isInteger(b)||b<10||b>100)return toast('Invalid limits');
+ limits={chats:a,messages:b};chats=chats.slice(0,a);
+ for(const chat of chats)chat.messages=chat.messages.slice(-b);
+ if(active&&!chats.some(chat=>chat.id===active)){active=null;history=[{...welcome}]}
+ else if(active)history=chats.find(chat=>chat.id===active).messages;
+ persist();listChats();redraw();
+};
 $('#filter').oninput=listChats;
 $('#help').href=window.supportURL;
 const mode=$('#mode'),notice=$('#notice'),account=$('#account'),authDialog=$('#auth');
@@ -142,26 +204,49 @@ mode.value='cloud';mode.onchange();
 function showSignIn(){if(!authDialog.open)authDialog.showModal()}
 function switchUI(){
  input.value='';grow();$('#filter').value='';$('#password').value='';
- account.textContent=display?display+' · Log out':'Sign in';
+ refreshAccountMenu();
  updateSync();
  updateWebButton();
 }
 function applyCloud(data){
- cloud=true;display=data.name;profile='cloud:'+(data.uid||data.name);chats=data.chats;limits=data.limits||{chats:50,messages:100};
+ cloud=true;display=data.name;accountEmail=data.email||'';profile='cloud:'+(data.uid||data.name);chats=data.chats;limits=data.limits||{chats:50,messages:100};
  switchUI();home();if(authDialog.open)authDialog.close();
 }
 function exitAccount(){
- cloud=false;profile='guest';display='';switchUI();load();
+ cloud=false;profile='guest';display='';accountEmail='';if($('#account-menu').open)$('#account-menu').close();switchUI();load();
 }
-account.onclick=async()=>{
+function refreshAccountMenu(){
+ account.textContent=display||'Sign in';
+ $('#account-title').textContent=display||'Account';
+ $('#account-email').textContent=accountEmail;
+}
+account.onclick=()=>{
  if(busy)return;
  if(!display)return showSignIn();
- busy=true;document.querySelector('main').inert=$('#sidebar').inert=true;
+ refreshAccountMenu();$('#account-menu').showModal();
+};
+$('#account-done').onclick=()=>$('#account-menu').close();
+$('#account-settings').onclick=()=>{$('#account-menu').close();$('#settings15').showModal()};
+$('#settings15-done').onclick=()=>$('#settings15').close();
+$('#guest-settings15').onclick=()=>{if(!authWorking){authDialog.close();$('#settings15').showModal()}};
+$('#edit-account-name').onclick=async()=>{
+ $('#account-menu').close();
+ const name=(await ask31('Edit display name','',[{name:'name',label:'Display name',value:display,maxLength:48}],'Save name'))?.name?.trim();
+ if(!name||!cloud)return;
+ const previous=profile;
+ try{const updated=await Cloud31.setName(name);if(previous!==profile)return;display=updated;refreshAccountMenu();toast('Display name updated')}
+ catch{toast('Could not update display name. Please retry.')}
+};
+$('#account-logout').onclick=async()=>{
+ if(busy)return;
+ $('#account-menu').close();
+ if(!await confirm31('Sign out?','Your saved chats will be available when you sign in again.','Sign out'))return;
+ busy=true;
  try{
-  if(cloud&&!await Cloud31.logout())return;
+  if(cloud&&!await Cloud31.logout(()=>confirm31('Changes are not synced','Signing out will discard unsaved changes. Export your chats first if you want a copy.','Discard and sign out')))return;
   exitAccount();
  }catch{toast('Could not sign out. Please retry.')}
- finally{busy=false;document.querySelector('main').inert=$('#sidebar').inert=false}
+ finally{busy=false}
 };
 $('#closeauth').onclick=()=>{if(!authWorking)authDialog.close()};
 authDialog.addEventListener('cancel',e=>{if(authWorking)e.preventDefault()});
@@ -181,8 +266,27 @@ async function authAction(fn){
  const original=controls.map(x=>x.disabled);controls.forEach(x=>x.disabled=true);
  $('#autherror').textContent='';
  try{await fn()}catch(e){$('#autherror').textContent=authError(e)}
- finally{authWorking=false;controls.forEach((x,i)=>x.disabled=original[i])}
+ finally{authWorking=false;controls.forEach((x,i)=>x.disabled=original[i]);updateResend15()}
 }
+const resend15=$('#resend15');let resendAfter=0, resendTimer;
+function updateResend15(){
+ const wait=Math.ceil(Math.max(0,resendAfter-Date.now())/1000);
+ resend15.disabled=authWorking||wait>0;
+ resend15.textContent=wait>0?('Resend verification ('+wait+'s)'):'Resend verification email';
+}
+resend15.onclick=async()=>{
+ if(authWorking||Date.now()<resendAfter)return;
+ const email=$('#username'), password=$('#password');
+ if(!email.reportValidity()||!password.reportValidity())return;
+ resendAfter=Date.now()+60000;
+ clearInterval(resendTimer);
+ resendTimer=setInterval(()=>{updateResend15();if(Date.now()>=resendAfter)clearInterval(resendTimer)},1000);
+ await authAction(async()=>{
+  const result=await Cloud31.resend(email.value,password.value);
+  notice.textContent=result.verified?'This email is already verified. You can sign in now.':'Verification email sent. Check your inbox or spam folder.';
+ });
+ updateResend15();
+};
 $('#googleauth')?.addEventListener('click',()=>authAction(async()=>applyCloud(await Cloud31.google())));
 $('#authform').onsubmit=async e=>{
  e.preventDefault();
@@ -214,18 +318,48 @@ function checkIdle(){
 for(const kind of ['pointerdown','keydown','input','touchstart'])addEventListener(kind,touchActivity,{passive:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkIdle()});
 
-const webKey=()=> '31ai-web-search:'+profile;
-const webEnabled=()=>cloud&&rd(webKey())==='on';
+const webKey=()=> '31ai-v15-web-consent:'+profile;
+const autoWebKey=()=> '31ai-v15-web-auto:'+profile;
+const autoWebEnabled=()=>cloud&&rd(webKey())==='on'&&rd(autoWebKey())==='on';
+const searchLang31=text=>/[\u0900-\u097f]/.test(text)?'hi':/\b(kya|kaise|bhai|batao|hai|samjha|bta)\b/i.test(text)?'hinglish':'en';
+const searchError31=code=>({
+ private_or_invalid:'Search only a short, public question. Remove personal details, links, codes or passwords.',
+ unconfigured:'Google search is not connected. For general reference, try a narrower topic that Wikipedia covers.',
+ provider:'The search provider didn’t respond. Try again later.',
+ unavailable:'Web search is unavailable right now. Check your connection, or ask the built-in chat.',
+ no_results:'I didn’t find a matching result. Try a more specific topic.',
+ rate_limit:'Search limit reached. Try later. Built-in chat still works.',
+ sign_in:'Web search needs a verified session. Sign out and sign back in, then retry.'
+}[code]||'Web search is unavailable right now. Try again later.');
 function updateWebButton(){
- const button=$('#v14Search');if(!button)return;
- button.setAttribute('aria-pressed',String(webEnabled()));
- button.title=webEnabled()?'Web search on for unknown public questions':'Enable optional web search';
+ const b=$('#auto-web15');if(!b)return;
+ b.textContent='Automatic web search: '+(autoWebEnabled()?'On':'Off');
+ b.setAttribute('aria-pressed',String(autoWebEnabled()));
 }
+async function webConsent31(){
+ if(rd(webKey())==='on')return true;
+ const allow=await confirm31('Search a public topic?','Your question may go to a web search provider or to Wikipedia. Your chat history and notes are not sent. Eligible public excerpts may be queued for owner review. Do not include any personal details.','Allow public search');
+ if(allow)wr(webKey(),'on');
+ return allow;
+}
+const autoButton=$('#auto-web15');
+if(autoButton)autoButton.onclick=async()=>{
+ if(busy)return;
+ if($('#settings15').open)$('#settings15').close();
+ if(!cloud)return promptAuth('Sign in to enable automatic web search.');
+ if(!autoWebEnabled()&&!await webConsent31())return;
+ wr(autoWebKey(),autoWebEnabled()?'off':'on');updateWebButton();
+ if(!$('#settings15').open)$('#settings15').showModal();
+};
 const webButton=$('#v14Search');
-if(webButton)webButton.onclick=()=>{
+if(webButton)webButton.onclick=async()=>{
+ if(busy)return;
  if(!cloud)return promptAuth('Sign in to use web search.');
- if(!webEnabled()&&!confirm('For unknown public questions, 31AI can send the question to its web search provider. Don’t include personal or confidential details. Enable web search?'))return;
- wr(webKey(),webEnabled()?'off':'on');updateWebButton();
+ if(note){toast('Remove the attached notes before using web search.');return}
+ const answer=await ask31('Search the web','Enter a public question. Search results show where the answer came from.',[
+  {name:'question',label:'Public question',value:input.value.trim().slice(0,200),maxLength:200}
+ ],'Search');
+ if(answer?.question?.trim())await send(answer.question,false,true);
 };
 const mic=$('#v14Mic'),micStatus=$('#v14MicStatus');
 if(mic){
@@ -236,12 +370,12 @@ if(mic){
   if(micStatus)micStatus.textContent=label;
  };
  if(!Speech)setMic(false,'Voice input is not supported by this browser');
- mic.onclick=()=>{
+ mic.onclick=async()=>{
   if(busy)return;
   if(!Speech)return toast('Voice input is not supported by this browser. You can still type.');
   if(recognition){try{recognition.stop()}catch{}return}
   if(!micReady){
-   if(!confirm('Your browser may send audio to its speech recognition service. 31AI inserts the resulting text for you to review. Start voice input?'))return;
+   if(!await confirm31('Start voice input?','Your browser may send audio to its speech recognition service. 31AI inserts the resulting text for you to review.','Start listening'))return;
    micReady=true;
   }
   recognition=new Speech();const recognizer=recognition;
@@ -304,7 +438,7 @@ $('#collapse').onclick=$('#shade').onclick=()=>drawer(false);
 $('#open').onclick=()=>drawer(true);
 $('#quicknew').onclick=()=>newChat();
 $('#sidebar').addEventListener('click',e=>{
- if(narrow()&&e.target.closest('#chatlist button:first-child,#newchat,#account,#help'))drawer(false)
+ if(narrow()&&e.target.closest('#chatlist button:first-child,#newchat,#help'))drawer(false)
 });
 addEventListener('resize',()=>{if(!narrow()&&B.classList.contains('drawer'))drawer(true)});
 addEventListener('keydown',e=>{
@@ -325,10 +459,11 @@ function appearance(){
   button.onclick=()=>{wr(['full','calm'].includes(id)?'31ai-motion':'31ai-palette',id);appearance()}
  }
 }
-$('#look').onclick=()=>$('#appearance').showModal();
+$('#look').onclick=()=>{if($('#settings15').open)$('#settings15').close();$('#appearance').showModal()};
 $('#lookdone').onclick=()=>$('#appearance').close();
 appearance();
 form.addEventListener('input',()=>form.classList.toggle('ready',input.value.trim().length>0));
 form.addEventListener('submit',()=>form.classList.toggle('ready',false));
 
 void bootAuth();
+void window.WebSearch31?.refreshKnowledge?.();

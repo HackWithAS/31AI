@@ -30,7 +30,7 @@ const Cloud31=(()=>{
   });
   session={ref,rev:data.rev,uid:user.uid,pending:0,failed:false,old:new Map(data.chats.map(c=>[c.id,JSON.stringify(c)]))};
   queue=Promise.resolve();
-  return {...data,uid:user.uid,name:user.displayName||user.email?.split('@')[0]||'Account'};
+  return {...data,uid:user.uid,email:user.email||'',name:user.displayName||user.email?.split('@')[0]||'Account'};
  }
  async function login(email,password,create,name=''){
   const {auth,a}=await start();
@@ -92,7 +92,20 @@ const Cloud31=(()=>{
  return {login,google,restore,save,watchSignOut,
   async token(){return sdk?.auth.currentUser?.getIdToken?.()||null},
   async reset(email){const {a,auth}=await start();await a.sendPasswordResetEmail(auth,email.trim())},
-  async logout(){await queue;if(session?.failed&&!confirm('Unsaved changes will be lost. Sign out anyway?'))return false;
+  async setName(name){
+   const user=sdk?.auth.currentUser;
+   if(!user||user.uid!==session?.uid)throw Error('Sign in first');
+   await sdk.a.updateProfile(user,{displayName:name});
+   return user.displayName||name;
+  },
+  async resend(email,password){
+   const {a,auth}=await start();
+   if(auth.currentUser)throw Error('Sign out first');
+   const {user}=await a.signInWithEmailAndPassword(auth,email.trim(),password);
+   try{if(user.emailVerified)return {verified:true};await a.sendEmailVerification(user);return {verified:false}}
+   finally{await a.signOut(auth)}
+  },
+  async logout(confirmDiscard){await queue;if(session?.failed&&(!confirmDiscard||!await confirmDiscard()))return false;
    if(sdk){session=null;await sdk.a.signOut(sdk.auth)}return true}
  };
 })();

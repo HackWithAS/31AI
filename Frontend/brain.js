@@ -53,6 +53,9 @@ const Brain31=(()=>{
   if(/^(?:😢|😭|😔)/.test(q))return out('Kya hua? Tum chaho toh bata sakte ho.');
   if(/(?:kaise|kese).*(?:learn|yaad|sikh|seekh|padhu|padhe)/.test(s))return out('Ek chhota topic chuno. Pehle ek example dekho, phir notes band karke khud try karo. Kal wahi sawaal dobara karo. Kis topic se start karna hai?');
   const calc=Calc31.solve(q,h);if(calc)return calc;
+  const exact=rows.find(r=>r.questions.some(v=>norm(v)===raw));
+  if(exact)return answer(exact,clean);
+  const daily15=globalThis.Conversation15?.reply(q,h);if(daily15)return daily15;
   if(/^(math|maths|calculator|calculation|math help|math help me)$/.test(s))return out('Try 2x + 5 = 17, sqrt(144), sin(30), 12!, 5C2, 1200 ka 18%, mean 2 4 6, HCF 12 16 or area circle 7. Use ans * 2 for the last result.');
   if(!name&&/^(mera (nam|naam)|my name|who am i|what is my name)/.test(s)){
    const intro=h.filter(x=>x.sender==='user').map(x=>x.text.match(/^(?:mera na+m|my name is)\s+([\p{L}\p{M}]+(?: [\p{L}\p{M}]+)?)(?: hai| h)?$/iu)).filter(m=>m&&!/^(kya|bata|bta|kaun|ky|what)/i.test(m[1])).at(-1);
@@ -86,8 +89,6 @@ const Brain31=(()=>{
   const pair=clean.replace(/^(?:diff|difference) (?:between |btw )?/,'').replace(/ (?:m |me |mein )?(?:diff|difference|antar|farak|fark)(?: kya hai)?$/,'').replace(/\b(?:aur|or|and|vs)\b/,'vs');
   if(pair.includes(' vs ')){const d=Tutor31.ask(pair,h,rows);if(d?.intent==='comparison')return d}
   if(/^\d+$/.test(s))return out('Is number ke saath kya karna hai? Jaise '+s+' * 2, sqrt('+s+') ya '+s+' ka 10%.');
-  const exact=rows.find(r=>r.questions.some(v=>norm(v)===raw));
-  if(exact)return answer(exact,clean);
   if(/^(hi|hello|hey|namaste|नमस्ते)$/.test(s)&&name)return personal(s,name,h);
   for(const [pattern,options,id] of daily)if(pattern.test(clean))return out(options.filter(t=>t!==prev?.text)[0]||options[0],id);
   const core=personal(q,name,h)||Tutor31.ask(q,h,rows)||Training31.answer(q,h,rows)||Assistant31.reply(q,h);
@@ -118,7 +119,8 @@ const Brain31=(()=>{
   }
   if(/(error|issue|bug|failed|nahi chal)/.test(s))return out('Error kis app ya command mein aaya? Pehli error line aur usse pehle ka step bhejo. Password ya API key hata dena.');
   if(/(today|live|weather|latest|mausam|news|score)/.test(s))return out('Mere paas live feed nahi hai. Latest report ka text paste karke “Summarize:” lagao, main main points nikaal sakta hoon.','clarify');
-  if(/(kaise|kya|hai|nahi|ka|ki|me|bhai|h|kar)/.test(raw))return out('Thoda context dena. Tumhe iska matlab chahiye, example chahiye ya kisi problem ke steps? Topic ka naam bhi likh do.','clarify');
+  if(/[\u0900-\u097f]/u.test(raw))return out('इस सवाल का भरोसेमंद जवाब मेरे पास अभी नहीं है। क्या आप विषय या थोड़ा संदर्भ बता सकते हैं?','clarify');
+  if(/\b(kaise|kya|hai|nahi|ka|ki|me|bhai|h|kar)\b/.test(raw))return out('Thoda context dena. Tumhe iska matlab chahiye, example chahiye ya kisi problem ke steps? Topic ka naam bhi likh do.','clarify');
   return out('Which part should we work on — a definition, a comparison or a calculation? Send the topic or attach your notes so I can find relevant lines.','clarify')
  }
  return {respond};

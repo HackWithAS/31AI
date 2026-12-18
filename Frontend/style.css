@@ -162,3 +162,20 @@ header{padding:15px 26px}header strong{font-size:15px;font-weight:600}
  .greeting-en{top:-2%}.greeting-hi{top:20%}
  .welcome-sub{font-size:12px}
 }
+
+/* V15 account controls and in-site form prompts */
+#attachment[hidden]{display:none!important}
+#account-menu,#settings15,#action15{width:min(420px,calc(100% - 28px));max-height:calc(100dvh - 28px);overflow:auto}
+.v15-account-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.v15-account-head div{min-width:0;overflow-wrap:anywhere}
+.v15-account-head h2,.v15-account-head p{margin:0}
+.v15-account-head p:empty,#action15-description:empty{display:none}
+.v15-account-actions{display:grid;gap:4px}
+.v15-account-actions button{width:100%;justify-content:flex-start;border:1px solid var(--line);min-height:40px}
+#account-logout{color:var(--accent)}
+#action15-fields label{display:block;margin:12px 0}
+#action15-fields input{margin-top:6px}
+.v15-action-buttons{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;margin-top:10px}
+#action15-cancel{border:1px solid var(--line)}
+#action15-submit{background:var(--brand);color:#fff}
+#resend15{color:var(--accent)}
