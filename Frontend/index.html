@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="31AI by HackwithAS offers study questions, quizzes, local calculations, text summaries and optional Firebase chat history."><title>31AI – Personal assistant</title><meta name="theme-color" content="#fafbfe">
-<link rel="stylesheet" href="style.css"><script defer src="knowledge.js"></script><script defer src="training.js"></script><script defer src="engine.js"></script><script defer src="business.js"></script><script defer src="accounts.js"></script><script defer src="assistant.js"></script><script defer src="config.js"></script><script defer src="cloud.js"></script><script defer src="skills.js"></script><script defer src="tools.js"></script><script defer src="calc.js"></script><script defer src="brain.js"></script><script defer src="script.js"></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="31AI by HackwithAS offers study questions, quizzes, local calculations, text summaries and optional synced chat history."><title>31AI – Personal assistant</title><meta name="theme-color" content="#fafbfe">
+<link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="stylesheet" href="style.css"><script defer src="knowledge.js"></script><script defer src="training.js"></script><script defer src="engine.js"></script><script defer src="business.js"></script><script defer src="accounts.js"></script><script defer src="assistant.js"></script><script defer src="config.js"></script><script defer src="cloud.js"></script><script defer src="skills.js"></script><script defer src="tools.js"></script><script defer src="calc.js"></script><script defer src="brain.js"></script><script defer src="web-search.js"></script><script defer src="script.js"></script></head>
 <body class="empty">
 <button id="shade" aria-label="Close navigation"></button>
 <aside id="sidebar" aria-label="Chat navigation">
@@ -16,7 +16,14 @@
 <header><button id="open" aria-label="Open navigation"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v14H3z M9 5v14"/></svg></button><strong id="title">New chat</strong><span id="status"><b>Local engine</b></span>
 <button id="quicknew" title="New chat" aria-label="New chat"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13 5H4v15h15v-9 M11 14l1-4 8-8 3 3-8 8z"/></svg></button><button id="theme" title="Switch theme" aria-label="Switch theme"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 14A9 9 0 0 1 10 3 9 9 0 1 0 21 14Z"/></svg></button><button id="export" title="Download chat" aria-label="Download chat"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button><button id="clear" aria-label="Clear messages" title="Clear messages"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button></header>
 <div id="stage">
-<section id="intro"><div class="headline"><div id="hello">Welcome to 31AI</div><h2>What can I help <br>you with<span>?</span></h2></div><svg class="signal" aria-hidden="true" viewBox="0 0 200 110" fill="none"><path d="M3 58 C43 95,56 5,87 45 S140 119,197 37" style="--i:0;opacity:0.32"/><path d="M3 59 C43 90,56 8,87 47 S140 112,197 39" style="--i:1;opacity:0.36"/><path d="M3 60 C43 85,56 11,87 49 S140 105,197 41" style="--i:2;opacity:0.4"/><path d="M3 61 C43 80,56 14,87 51 S140 98,197 43" style="--i:3;opacity:0.43"/><path d="M3 62 C43 75,56 17,87 53 S140 91,197 45" style="--i:4;opacity:0.47"/><path d="M3 63 C43 70,56 20,87 55 S140 84,197 47" style="--i:5;opacity:0.51"/><path d="M3 64 C43 65,56 23,87 57 S140 77,197 49" style="--i:6;opacity:0.55"/><path d="M3 65 C43 60,56 26,87 59 S140 70,197 51" style="--i:7;opacity:0.59"/><path d="M3 66 C43 55,56 29,87 61 S140 63,197 53" style="--i:8;opacity:0.62"/><path d="M3 67 C43 50,56 32,87 63 S140 56,197 55" style="--i:9;opacity:0.66"/><path d="M3 68 C43 45,56 35,87 65 S140 49,197 57" style="--i:10;opacity:0.7"/><path d="M3 69 C43 40,56 38,87 67 S140 42,197 59" style="--i:11;opacity:0.74"/><path d="M3 70 C43 35,56 41,87 69 S140 35,197 61" style="--i:12;opacity:0.78"/><path d="M3 71 C43 30,56 44,87 71 S140 28,197 63" style="--i:13;opacity:0.81"/><path d="M3 72 C43 25,56 47,87 73 S140 21,197 65" style="--i:14;opacity:0.85"/></svg></section>
+<section id="intro" aria-labelledby="welcome-heading">
+<div class="headline"><h2 id="welcome-heading"><span class="welcome-main" lang="en">Hello<span>.</span></span></h2></div>
+<div class="greeting-orbit" aria-hidden="true">
+<div class="orbit-ring"></div><img class="orbit-logo" src="icon.svg" width="70" height="70" alt="">
+<span class="greeting-chip greeting-en" lang="en">Hello</span>
+<span class="greeting-chip greeting-hi" lang="hi">नमस्ते</span>
+<span class="greeting-chip greeting-hl" lang="hi-Latn">Namaste</span>
+</div></section>
 <section id="chat-box" role="log" aria-live="polite" aria-label="Conversation"></section>
 <button id="down" hidden aria-label="Jump to latest message">↓</button>
 <div class="desk">
@@ -26,7 +33,8 @@
 <div class="bar"><input type="file" id="notes" accept=".md,.txt,text/plain" hidden>
 <button type="button" id="attach" title="Open .txt or .md notes"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12l-8 8a6 6 0 0 1-8-8l9-9a4 4 0 0 1 6 6l-9 9a2 2 0 0 1-3-3l8-8"/></svg> Add notes</button>
 <button type="button" id="guide" title="Explore available commands"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q6 3 2 5v14q4-2 10 1 6-3 10-1V5q-4-2-10 1v14"/></svg> Tools</button>
-<span id="count"></span><button type="submit" id="send" aria-label="Send message"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20V4 M5 11l7-7 7 7"/></svg></button></div>
+<button type="button" id="v14Search" class="v14-tool" aria-pressed="false" aria-label="Search the web when needed" title="Search the web when needed"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18m-9-9a14 14 0 0 1 0 18 14 14 0 0 1 0-18Z"/></svg><span>Web</span></button>
+<span id="count"></span><button type="button" id="v14Mic" class="v14-tool" aria-label="Dictate a message" aria-describedby="v14MicStatus" aria-pressed="false" title="Dictate a message"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v3.5m-4 0h8"/></svg></button><span id="v14MicStatus" class="v14-sr" role="status"></span><button type="submit" id="send" aria-label="Send message"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20V4 M5 11l7-7 7 7"/></svg></button></div>
 </form>
 <nav class="topics" aria-label="Try an example">
 <button data-q="Explain binary search"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q6 3 2 5v14q4-2 10 1 6-3 10-1V5q-4-2-10 1v14"/></svg><span>Explain<small>Binary search</small></span></button>
@@ -43,4 +51,17 @@
 <button id="lookdone">Done</button></dialog>
 <dialog id="commands"><h2>Explore tools</h2><p>Choose an example to edit it before sending.</p>
 <button>Compare stack and queue</button><button>Convert 1010 from binary to decimal</button><button>Python factorial code</button><button>Plan SQL for 5 days</button><button>18% of 1500</button><button>Summarize: </button><button>Help</button><button>2x + 5 = 17</button><button>sin(30) + sqrt(81)</button><button>1200 ka 18%</button><button>mean 5, 6, 10</button><button id="dismiss">Close</button></dialog>
-<div id="toast" role="status"></div><dialog id="auth"><form id="authform"><h2>Welcome to 31AI</h2><select id="mode" aria-label="Account type"><option value="cloud">Firebase account</option><option value="local">Local profile</option></select><p id="notice"></p><input id="display" placeholder="Display name for signup" maxlength="48" autocomplete="name"><input id="username" placeholder="Username" required autocomplete="username"><input id="password" type="password" placeholder="Password (8+ characters)" required minlength="8" autocomplete="current-password"><button value="login">Sign in</button><button value="signup">Create account</button><button type="button" id="closeauth">Close</button><button type="button" id="forgot">Reset password</button><p id="autherror" role="alert"></p></form></dialog></body></html>
+<div id="toast" role="status"></div><dialog id="auth" aria-labelledby="auth-heading"><form id="authform">
+<button type="button" id="closeauth" aria-label="Close sign-in" title="Close sign-in">×</button>
+<img class="auth-mark" src="icon.svg" width="62" height="62" alt="">
+<h2 id="auth-heading">Sign in to 31AI</h2><p class="auth-intro">Sign in to continue to your chats.</p>
+<button type="button" id="googleauth"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2.1H12v4h5.4a4.6 4.6 0 0 1-2 3v2.6h3.2c1.9-1.7 3-4.3 3-7.5Z"/><path fill="#34A853" d="M12 22c2.7 0 4.9-.9 6.6-2.4l-3.2-2.5a6.2 6.2 0 0 1-9.2-3.3H2.9v2.6A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.2 13.8a6 6 0 0 1 0-3.6V7.6H2.9a10 10 0 0 0 0 8.8l3.3-2.6Z"/><path fill="#EA4335" d="M12 6a5.4 5.4 0 0 1 3.8 1.5l2.8-2.8a9.4 9.4 0 0 0-6.6-2.7 10 10 0 0 0-9.1 5.6l3.3 2.6A6.1 6.1 0 0 1 12 6Z"/></svg>Continue with Google</button>
+<div class="auth-divider"><span>or use email</span></div>
+<select id="mode" aria-label="Account type" hidden><option value="cloud">Email account</option><option value="local">Local profile</option></select>
+<p id="notice" aria-live="polite"></p>
+<input id="display" placeholder="Display name (new accounts only)" aria-label="Display name for a new account" maxlength="48" autocomplete="name">
+<input id="username" type="email" placeholder="Email address" aria-label="Email address" required autocomplete="email">
+<input id="password" type="password" placeholder="Password (8+ characters)" aria-label="Password" required minlength="8" autocomplete="current-password">
+<div class="auth-actions"><button type="submit" value="login">Sign in</button><button type="submit" value="signup">Create account</button></div>
+<button type="button" id="forgot">Forgot password?</button><p id="autherror" role="alert"></p>
+</form></dialog></body></html>

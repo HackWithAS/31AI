@@ -1,3 +1,9 @@
+# 31AI V14 update
+
+See [V14 setup and checks](V14-SETUP.md) for guest limits, verified sign-in, optional public web search, microphone behavior, and the exact VS Code commands. The V14 files do not add an external language model.
+
+---
+
 # 31AI v13 • HackwithAS
 
 Start here. This is a static personal assistant plus 31.support. There is no AI API, paid inference, server process or npm install. The engine uses curated answers, token matching and small tools. It cannot search the internet, generate arbitrary essays or guarantee accuracy. The app is not deployed by this ZIP.

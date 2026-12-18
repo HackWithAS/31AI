@@ -41,6 +41,11 @@ const Brain31=(()=>{
   const prev=h.filter(x=>x.sender==='bot'&&x.intent).at(-1);
   const last=rows.find(r=>'custom:'+r.id===prev?.intent);
   const raw=norm(q),s=expand(q),clean=s.replace(/^(hi|hey|hello) /,'');
+  if(/^(hello|hi|hey|good morning|good afternoon|good evening|good night)$/.test(s)&&!/\b(bhai|yaar|ji|kya)\b/.test(raw)){
+   const greetings={'good morning':'Good morning! How can I help you today?','good afternoon':'Good afternoon! How can I help?','good evening':'Good evening! How can I help?','good night':'Good night! Sleep well.'};
+   return out(greetings[s]||('Hello'+(name?', '+name:'')+'! How can I help you?'),'greeting')
+  }
+  if(/^(नमस्ते|सुप्रभात)$/.test(s))return out('नमस्ते! मैं आपकी क्या मदद कर सकता हूँ?','greeting');
   if(/^(?:help|commands|features|what can you do)$/.test(s))return out('Try one of these\n- “bhai dbms kya h”, then “eg de”\n- “Compare stack and queue”\n- “Python fibonacci code”\n- “sqrt(144) + 5!”, then “ans * 2”\n- “10 km to m” or “2x + 5 = 17”\n- “Quiz me” or “Plan SQL for 5 days”\n- Add a text file and type Summarize.');
   if(/^(?:hahaha+|haha|lol|😂|🤣|😄|😆)/.test(q.toLowerCase()))return out('Haha! Ek aur joke sunoge?','jokeOffer');
   if(prev?.intent==='jokeOffer'&&/^(haan|ha|yes|ok|sunao)$/.test(s))return out('Teacher: Homework kahan hai? Student: Localhost pe hai, deploy karna reh gaya.');
@@ -112,8 +117,8 @@ const Brain31=(()=>{
    const a=answer(top.r,clean);return out('Related topic • **'+topic(top.r)+'**\n'+a.reply+'\nIs this the part you meant?',a.intent)
   }
   if(/(error|issue|bug|failed|nahi chal)/.test(s))return out('Error kis app ya command mein aaya? Pehli error line aur usse pehle ka step bhejo. Password ya API key hata dena.');
-  if(/(today|live|weather|latest|mausam|news|score)/.test(s))return out('Mere paas live feed nahi hai. Latest report ka text paste karke “Summarize:” lagao, main main points nikaal sakta hoon.');
-  if(/(kaise|kya|hai|nahi|ka|ki|me|bhai|h|kar)/.test(raw))return out('Thoda context dena. Tumhe iska matlab chahiye, example chahiye ya kisi problem ke steps? Topic ka naam bhi likh do.');
+  if(/(today|live|weather|latest|mausam|news|score)/.test(s))return out('Mere paas live feed nahi hai. Latest report ka text paste karke “Summarize:” lagao, main main points nikaal sakta hoon.','clarify');
+  if(/(kaise|kya|hai|nahi|ka|ki|me|bhai|h|kar)/.test(raw))return out('Thoda context dena. Tumhe iska matlab chahiye, example chahiye ya kisi problem ke steps? Topic ka naam bhi likh do.','clarify');
   return out('Which part should we work on — a definition, a comparison or a calculation? Send the topic or attach your notes so I can find relevant lines.','clarify')
  }
  return {respond};
