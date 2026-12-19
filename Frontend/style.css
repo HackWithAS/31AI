@@ -179,3 +179,17 @@ header{padding:15px 26px}header strong{font-size:15px;font-weight:600}
 #action15-cancel{border:1px solid var(--line)}
 #action15-submit{background:var(--brand);color:#fff}
 #resend15{color:var(--accent)}
+
+/* Chat toolbar must keep all controls reachable on narrow or zoomed screens. */
+@media(max-width:470px){
+ .bar{flex-wrap:wrap;row-gap:5px}
+ .bar button{min-height:40px;flex-shrink:0}
+ .bar #send,.bar #v14Mic,.bar #v14Search{min-width:40px}
+ #count{margin-left:auto}
+}
+
+/* Keyboard-operable response provenance, without relying on hover or color. */
+.reply-origin{margin-top:5px;color:var(--sub);font-size:12px;overflow-wrap:anywhere}
+.reply-origin summary{width:max-content;max-width:100%;cursor:pointer;padding:3px 2px}
+.reply-origin summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.reply-origin-note{margin:3px 0 0;line-height:1.45}

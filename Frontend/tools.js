@@ -49,6 +49,89 @@ const Tutor31=(()=>{
   if(!key)return;
   return rows.find(r=>words(r.questions[1]||r.questions[0]).join(' ')===key)
  }
+ function example(q,h,rows){
+  const n=clean(q).replace(/\b(?:pls|plz|please|bhai|yaar)\b/g,'').replace(/\s+/g,' ').trim();
+  const named=n.match(/^(?:give (?:me )?(?:an )?)?(?:example (?:of|for) (.+)|(.+) (?:ka|ke) (?:ek )?example(?: (?:do|de|dijiye|dikhao))?)$/);
+  const bare=/^(?:(?:give (?:me )?(?:an )?|for |iska |ek |aur )?(?:example|eg)(?: (?:do|de|dijiye|bata|batao|dikhao))?|(?:इसका |एक )?उदाहरण(?: (?:दो|दीजिए|दिखाओ))?)$/u.test(n);
+  if(!named&&!bare)return;
+  const previous=[...h].reverse().find(m=>m.sender==='bot'&&m.intent);
+  const subject=named&&(named[1]||named[2]);
+  const last=subject?findTopic(subject,rows):rows.find(r=>previous?.intent==='custom:'+r.id);
+  const term=last?clean(last.questions[1]||last.questions[0]):subject;
+  if(term&&Object.hasOwn(examples,term))return out(examples[term],last?'custom:'+last.id:'example');
+  if(term)return out('I don’t have a verified worked example for '+term+' yet.',last?'custom:'+last.id:'clarify');
+  return out(/[\u0900-\u097f]/u.test(n)?'किस विषय का उदाहरण चाहिए? विषय का नाम बताइए।':/\b(?:iska|ek|aur|do|de|dijiye|bata|batao|dikhao)\b/.test(n)?'Kis topic ka example chahiye? Topic ka naam batao.':'Which topic would you like an example for?','clarify')
+ }
+ function languageFollowup(q,h,rows){
+  const n=clean(q).replace(/\b(?:please|pls|plz|bhai|yaar)\b/g,'').replace(/\s+/g,' ').trim();
+  const match=n.match(/^(?:(?:explain|say|repeat)(?: (?:it|that))? in |(?:in|isko|ise) )?(hindi|hinglish|english)(?: (?:me|mein|main))?(?: (?:bata|batao|samjhao|bol|bolo|likho))?$/)||
+   n.match(/^(?:इसे |इसको )?(हिंदी|हिन्दी|हिंग्लिश|अंग्रेज़ी|अंग्रेजी|इंग्लिश)(?: में)?(?: (?:बताओ|बताइए|समझाओ|समझाइए|बोलो|लिखो))?$/u);
+  if(!match)return;
+  const desired=match[1],lang=/^(?:hindi|हिंदी|हिन्दी)$/u.test(desired)?'hi':/^(?:hinglish|हिंग्लिश)$/u.test(desired)?'hinglish':'en';
+  const previous=[...h].reverse().find(m=>m.sender==='bot'&&m.intent);
+  const last=rows.find(r=>previous?.intent==='custom:'+r.id);
+  const notice=last?{
+   hi:'इस विषय का सत्यापित हिंदी उत्तर अभी उपलब्ध नहीं है।',
+   hinglish:'Is topic ka verified Hinglish answer abhi available nahi hai.',
+   en:'I don’t have a verified English answer for this topic yet.'
+  }:{
+   hi:'किस विषय को हिंदी में समझाऊँ? विषय का नाम बताइए।',
+   hinglish:'Kis topic ko Hinglish mein samjhaun? Topic ka naam batao.',
+   en:'Which topic should I explain in English?'
+  };
+  return out(last?.answers?.[lang]||notice[lang],last?'custom:'+last.id:'clarify')
+ }
+ const sqlJs={
+  en:'**SQL** is used to query and update data in a database. **JavaScript** is a general-purpose programming language used for tasks such as responding to clicks or running application logic. In a dashboard, JavaScript can request a report from the server, while SQL selects the rows for that report.',
+  hi:'**SQL** से डेटाबेस में डेटा खोजते और बदलते हैं। **JavaScript** एक प्रोग्रामिंग भाषा है, जिससे बटन क्लिक जैसे काम और ऐप का लॉजिक संभालते हैं। डैशबोर्ड में JavaScript रिपोर्ट माँग सकती है और SQL उसके लिए डेटाबेस से रिकॉर्ड चुन सकती है।',
+  hinglish:'**SQL** database mein data query aur update karti hai. **JavaScript** ek general-purpose programming language hai jo button clicks aur app logic handle karti hai. Dashboard mein JavaScript report maang sakti hai aur SQL us report ke records nikal sakti hai.'
+ };
+ function compareFollowup(q,h,rows){
+  const n=clean(q).replace(/ (?:please|pls|plz)$/,'');
+  const en=n.match(/^compare (?:it|that|this) (?:to|with|and|versus|vs) (.+)$/);
+  const hi=n.match(/^(?:इसे|इसकी|इसको|उसकी|उसे) (.+) (?:से|के साथ) तुलना (?:करो|कीजिए|करें)$/u);
+  const hl=n.match(/^(?:isko|ise|usko|iski) (.+) (?:se|ke saath) compare (?:karo|kar|karo na)$/);
+  if(!en&&!hi&&!hl)return;
+  const lang=hi?'hi':hl?'hinglish':'en', subject=(en||hi||hl)[1];
+  const previous=[...h].reverse().find(m=>m.sender==='bot'&&m.intent);
+  const active=rows.find(r=>previous?.intent==='custom:'+r.id);
+  const target=findTopic(subject==='js'?'javascript':subject,rows);
+  const name=r=>r.questions[1]||r.questions[0];
+  if(!active)return out(lang==='hi'?'किस विषय की तुलना करनी है?':lang==='hinglish'?'Kis topic ko compare karna hai?':'What should I compare with '+(target?name(target):'the other topic')+'?','comparison-needs-context');
+  if(!target)return out(lang==='hi'?'इस जोड़ी की भरोसेमंद तुलना अभी उपलब्ध नहीं है।':lang==='hinglish'?'Is pair ka verified comparison abhi available nahi hai.':'I don’t have a verified comparison for that pair yet.','comparison-unavailable');
+  if(active===target)return out(lang==='hi'?'ये दोनों एक ही विषय हैं।':lang==='hinglish'?'Yeh dono ek hi topic hain.':'Those refer to the same topic.','comparison');
+  const pair=[active,target].map(r=>clean(name(r))).sort().join('|');
+  if(pair==='javascript|sql')return out(sqlJs[lang],'comparison');
+  const summary=r=>r.answers?.[lang]||r.answers?.en||r.answers?.hinglish||r.answers?.hi;
+  return out([active,target].map(r=>'**'+name(r)+'**\n'+summary(r)).join('\n\n'),'comparison');
+ }
+ const stepGuides={
+  photosynthesis:{
+   en:['Chlorophyll absorbs light energy.','The light-powered reactions use water and release oxygen.','The plant uses the energy to turn carbon dioxide into sugars.'],
+   hi:['क्लोरोफिल प्रकाश की ऊर्जा सोखता है।','प्रकाश से चलने वाली अभिक्रियाएँ पानी का उपयोग करती हैं और ऑक्सीजन छोड़ती हैं।','पौधा इस ऊर्जा का इस्तेमाल करके कार्बन डाइऑक्साइड से शर्करा बनाता है।'],
+   hinglish:['Chlorophyll light ki energy absorb karta hai.','Light se chalne wali reactions paani use karti hain aur oxygen release karti hain.','Plant isi energy se carbon dioxide ko sugars banane ke liye use karta hai.']
+  },
+  'binary search':{
+   en:['Start with a sorted list, for example [2, 5, 8, 11, 14], and look for 11.','Check the middle: 8. Since 11 is bigger, keep only the right half [11, 14].','Check its middle (rounding down): 11. If there is no element left to check instead, the target is absent.'],
+   hi:['क्रम में लगी सूची [2, 5, 8, 11, 14] से शुरू करें। हमें 11 ढूँढना है।','बीच का अंक 8 है। 11 बड़ा है, इसलिए सिर्फ़ दायाँ आधा [11, 14] रखें।','फिर बीच का स्थान चुनें (दो स्थान हों तो पहला): 11 मिल गया। अगर कोई स्थान न बचे तो लक्ष्य सूची में नहीं है।'],
+   hinglish:['Sorted list [2, 5, 8, 11, 14] mein 11 dhundho.','Middle 8 hai. 11 bada hai, toh sirf right half [11, 14] rakho.','Is half ka middle check karo (do positions mein pehli): 11 mil gaya. Kabhi positions khatam ho jaayein toh target list mein nahi hai.']
+  }
+ };
+ function stepsFollowup(q,h,rows){
+  const n=clean(q).replace(/^(?:please|pls|plz|bhai) | (?:please|pls|plz)$/g,'');
+  const hi=/^(?:(?:इसे|इसको|उसको) )?(?:चरण दर चरण|कदम दर कदम) (?:समझाओ|समझाइए|बताओ|बताइए)$/u.test(n);
+  const hl=/^(?:(?:isko|ise|usko) )?step by step (?:samjhao|samjha do|samjha de|batao|bata do)$/.test(n);
+  const en=/^(?:(?:explain (?:it|this|that)|walk me through (?:it|this|that)|show me) )?step by step$/.test(n);
+  if(!hi&&!hl&&!en)return;
+  const lang=hi?'hi':hl?'hinglish':'en';
+  const previous=[...h].reverse().find(m=>m.sender==='bot'&&m.intent);
+  const active=rows.find(r=>previous?.intent==='custom:'+r.id);
+  if(!active)return out(hi?'किस विषय को चरण दर चरण समझाऊँ?':hl?'Kis topic ko step by step samjhaun?':'Which topic should I explain step by step?','steps-needs-context');
+  const title=active.questions[1]||active.questions[0],key=clean(title);
+  const steps=Object.hasOwn(stepGuides,key)?stepGuides[key][lang]:null;
+  if(!steps)return out(hi?'इस विषय की भरोसेमंद चरण-दर-चरण व्याख्या अभी उपलब्ध नहीं है।':hl?'Is topic ki verified step-by-step guide abhi available nahi hai.':'I don’t have a verified step-by-step guide for that topic yet.','custom:'+active.id);
+  return out('**'+title+'**\n'+steps.map((step,i)=>'- '+(i+1)+'. '+step).join('\n'),'custom:'+active.id);
+ }
  function ask(q,h,rows){
   const n=clean(q),previous=[...h].reverse().find(m=>m.sender==='bot'&&m.intent);
   if(n==='show answer'||n==='quiz me')return;
@@ -66,13 +149,10 @@ const Tutor31=(()=>{
    const [a,b]=pair.map(x=>findTopic(x,rows));
    if(a&&b&&a!==b)return out([a,b].map(r=>'**'+(r.questions[1]||r.questions[0])+'**\n'+(r.answers.en||r.answers.hinglish||r.answers.hi)).join('\n\n'),'comparison')
   }
+  const requestedExample=example(q,h,rows);if(requestedExample)return requestedExample;
+  const language=languageFollowup(q,h,rows);if(language)return language;
   const last=rows.find(r=>previous?.intent==='custom:'+r.id);
-  if(last&&/^(give (me )?(an )?example|example|example do|iska example|for example|hindi|in hindi|hindi me|hinglish|in hinglish|english|in english|explain again)$/.test(n)){
-   const term=clean(last.questions[1]||last.questions[0]);
-   const lang=n.includes('hinglish')?'hinglish':n.includes('hindi')?'hi':'en';
-   const answer=n.includes('example')?examples[term]||'I don’t have a separate worked example for '+term+' yet.':last.answers[lang]||'I don’t have a translation for this topic yet.';
-   return out(answer,previous.intent)
-  }
+  if(last&&n==='explain again')return out(last.answers.en||last.answers.hinglish||last.answers.hi,previous.intent);
   if(/^(?:what is |explain |define |mujhe |tell me about )/.test(n)||/ (kya hai|kya h|samjhao|samjha de)$/.test(n)){
    const r=findTopic(n,rows);
    if(r){const a=r.answers;return out((/\b(kya|samjha|samjhao|mujhe)\b/.test(n)&&a.hinglish)||a.en||a.hinglish||a.hi,'custom:'+r.id)}
@@ -89,5 +169,5 @@ const Tutor31=(()=>{
   if(summary)hits.sort((a,b)=>a.i-b.i);
   return out(hits.length?'**'+(summary?'Key sentences':'Matching passages')+'**\n'+hits.map(d=>'- ['+(d.i+1)+'] '+d.t.slice(0,550)).join('\n'):'I couldn’t find those terms in your notes. Try a keyword from the file.','notes')
  }
- return {ask,notes};
+ return {ask,notes,example,languageFollowup,compareFollowup,stepsFollowup};
 })();

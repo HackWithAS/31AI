@@ -28,8 +28,24 @@ const Brain31=(()=>{
  [/(tum kya kar sakte ho|kya kya kar|kya aata|kya ata|help me|madad|help chahiye|kya karu)/,['Padhai, coding, maths ya daily life? Ek example bhejo. Jaise “SQL kya h”, “500 ka 15%” ya “kal exam h”.']]
  ];
  const topic=r=>r.id.startsWith('lesson')?r.questions[1]||r.questions[0]:r.questions[0];
- const answer=(r,q)=>{const a=r.answers;const lang=/[\u0900-\u097f]/.test(q)?'hi':/\b(kya|hai|h|bata|batao|samjha|kaise|hinglish)\b/.test(q)?'hinglish':'en';return out(a[lang]||a.en||a.hinglish||a.hi,'custom:'+r.id)};
+ const answer=(r,q,requested)=>{const a=r.answers;const lang=requested||(/[\u0900-\u097f]/.test(q)?'hi':/\b(kya|hai|h|bata|batao|samjha|kaise|hinglish)\b/.test(q)?'hinglish':'en');return out(a[lang]||a.en||a.hinglish||a.hi,'custom:'+r.id)};
  const terms=q=>norm(q).split(' ').filter(t=>t&&!/^(tell|about|please|me|is|a|an|the|of|what|in|hai|ka|ki|ke|do|de|kya|kise|explain|define|bata|batao|batana|samjha|samjhao|hota|hoti|mujhe|short|mein|me|simple|easy|bhai|yaar|matlab|mtlb|meaning|bhi|thoda|detail|se|kr|kar|ko|h|k|baare|bare|can|you|तो|क्या|है)$/.test(t));
+ // Strip complete, recognized definition wrappers, never arbitrary unmatched terms.
+ function definitionLookup(text,rows){
+  const n=norm(text);
+  const prompt=n.match(/^give me (?:the |a )?definition of (.+)$/)
+   ||n.match(/^(?:what (?:is|are) |explain |define )?(.+?) in simple (?:words|terms)$/)
+   ||n.match(/^how does (?:an? )?(.+?) request work$/)
+   ||n.match(/^(.+?) ka (?:meaning|matlab) (?:bta|bata|batao|batana)$/)
+   ||n.match(/^(.+?) (?:का मतलब )?क्या (?:है|होता है|होती है|होते हैं)$/u);
+  if(!prompt)return;
+  const aliases=new Map([['प्राथमिक कुंजी','primary key'],['विदेशी कुंजी','foreign key']]);
+  const key=aliases.get(prompt[1])||prompt[1];
+  const matched=rows.filter(r=>r.questions.some(v=>norm(v)===key));
+  // Request-shaped questions only use this shortcut for topics whose definitions include requests.
+  if(/^how does /.test(n)&&!['http','https'].includes(key))return;
+  if(matched.length===1)return answer(matched[0],n,/ ka (?:meaning|matlab) /.test(n)?'hinglish':undefined);
+ }
  function close(a,b){
   if(a===b)return true;
   if(a.length<4||b.length<4||Math.abs(a.length-b.length)>1||!(/^[a-z]+$/.test(a+b)))return false;
@@ -53,8 +69,13 @@ const Brain31=(()=>{
   if(/^(?:😢|😭|😔)/.test(q))return out('Kya hua? Tum chaho toh bata sakte ho.');
   if(/(?:kaise|kese).*(?:learn|yaad|sikh|seekh|padhu|padhe)/.test(s))return out('Ek chhota topic chuno. Pehle ek example dekho, phir notes band karke khud try karo. Kal wahi sawaal dobara karo. Kis topic se start karna hai?');
   const calc=Calc31.solve(q,h);if(calc)return calc;
+  const steps=Tutor31.stepsFollowup?.(q,h,rows);if(steps)return steps;
+  const comparison=Tutor31.compareFollowup?.(q,h,rows);if(comparison)return comparison;
+  const requestedExample=Tutor31.example?.(q,h,rows);if(requestedExample)return requestedExample;
+  const language=Tutor31.languageFollowup?.(q,h,rows);if(language)return language;
   const exact=rows.find(r=>r.questions.some(v=>norm(v)===raw));
   if(exact)return answer(exact,clean);
+  const definition=definitionLookup(q,rows);if(definition)return definition;
   const daily15=globalThis.Conversation15?.reply(q,h);if(daily15)return daily15;
   if(/^(math|maths|calculator|calculation|math help|math help me)$/.test(s))return out('Try 2x + 5 = 17, sqrt(144), sin(30), 12!, 5C2, 1200 ka 18%, mean 2 4 6, HCF 12 16 or area circle 7. Use ans * 2 for the last result.');
   if(!name&&/^(mera (nam|naam)|my name|who am i|what is my name)/.test(s)){
@@ -71,8 +92,6 @@ const Brain31=(()=>{
    const ex=Tutor31.ask('example',h,rows);
    return out(a.split(/(?<=[.!?।])\s+/)[0]+(!s.includes('short')&&ex&&!ex.reply.includes('don’t have')?'\n'+ex.reply:''),prev.intent)
   }
-  if(last&&/^(iska |ek |aur )?(example|eg)( do| de| bata)?$/.test(s))return Tutor31.ask('example',h,rows);
-  if(last&&/^(in |isko )?(hindi|hinglish|english)( me| mein)?$/.test(s))return Tutor31.ask(s.includes('hinglish')?'hinglish':s.includes('hindi')?'hindi':'english',h,rows);
   if(!s&&raw)return out('Haan bhai, bolo!');
   if(/^(kk rh|kkr|kkrh|kkrh ho|kya kar rahe|kya kar raha|kya karte ho|kya krre ho|kya krre|ka kar rahe ho)$/.test(clean))return out('Tumse baat kar raha hoon. Tum kya kar rahe ho?');
   if(/^(abhi |aaj |aaj ki )?(time|date|din|tarikh|samay|waqt|kitne baje)( kya| kitna| kaun sa)?( hua| ho rahe)?( hai| hain)?$/.test(clean))return out(new Date().toLocaleString('en-IN',{dateStyle:'full',timeStyle:'short'}));
