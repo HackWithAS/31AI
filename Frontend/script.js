@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s),box=$('#chat-box'),input=$('#user-input'),f
 const rd=k=>{try{return localStorage.getItem(k)}catch{return null}},wr=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 const welcome={text:'Hello! Welcome to 31AI. How can I assist you today?',sender:'bot'};
 let history=[welcome],busy=false,typer,gt,tt,ct;
-let note=null;
+let note=null, webNext=false, offeredWebQuery="";
 let cloud=false,display='',accountEmail='',profile='guest', chats=[], active=null, limits={chats:50,messages:100};
 const storeKey=()=> '31ai-v9:'+profile;
 function persist(){if(cloud)return Cloud31.save({chats,active,limits});try{localStorage.setItem(storeKey(),JSON.stringify({chats,active,limits}))}catch{toast('Storage full or unavailable. Export your chat.')}}
@@ -47,9 +47,10 @@ function ask31(title, description='', fields=[], accept='Continue'){
  });
 }
 async function confirm31(title,description,accept){return Boolean(await ask31(title,description,[],accept))}
-async function startChat(){
+async function startChat(expectedProfile=profile){
  if(active)return true;
  if(chats.length>=limits.chats&&!await confirm31('Chat limit reached','Creating a new chat will delete the oldest chat.','Create chat'))return false;
+ if(profile!==expectedProfile)return false;
  active=crypto.randomUUID();history=[{...welcome}];
  chats.unshift({id:active,title:'New chat',messages:history});chats=chats.slice(0,limits.chats);
  return true;
@@ -74,9 +75,14 @@ function render(m,anim){
  const row=el('div','row '+m.sender),b=el('div','bubble'),wrap=el('div','wrap'),meta=el('div','meta');
  if(m.sender==='bot')row.append(el('span','av','31'));
  if(m.ts)meta.append(el('time','',hm(m.ts)));
- if(m.source){const g=el('span','tag '+m.source,m.source==='local'?'31AI engine':m.source==='web'?'Web sources':m.source==='knowledge'?'Owner-approved':m.source==='ai'?'Legacy AI answer':'FAQ answer');if(m.intent)g.title='Topic: '+m.intent;meta.append(g)}
+ const explanation=m.sender==='bot'?Reply31.details(m):'';
+ if(explanation){
+  const attribution=el('details','reply-origin');
+  attribution.append(el('summary','',Reply31.label(m)),el('p','reply-origin-note',explanation));
+  wrap.append(b,attribution,meta);
+ }else wrap.append(b,meta);
  if(m.sender==='bot'){const c=el('button','ghost','Copy');c.onclick=()=>navigator.clipboard?navigator.clipboard.writeText(m.text).then(()=>toast('Copied'),()=>toast('Copy failed')):toast('Please select the text to copy');meta.append(c)}
- wrap.append(b,meta);row.append(wrap);if(anim||busy)row.classList.add('arrive');box.append(row);
+ row.append(wrap);if(anim||busy)row.classList.add('arrive');box.append(row);
  if(anim&&m.sender==='bot'&&!motionOff()){
   let i=0;const full=m.text,done=()=>{delete b.dataset.pending;clearInterval(typer);typer=null;b.replaceChildren(md(full));scroll()};
   b.dataset.pending=full;typer=setInterval(()=>{i+=Math.max(3,Math.ceil(full.length/70));b.textContent=full.slice(0,i);scroll();if(i>=full.length)done()},16);b.onclick=()=>b.hasAttribute('data-pending')&&done();
@@ -89,7 +95,7 @@ function redraw(){
  clearInterval(typer);typer=null;box.replaceChildren();
  const empty=!history.some(m=>m.sender==='user');
  B.classList.toggle('empty',empty);
- updateTitle();removeNote();input.value='';grow();
+ updateTitle();setWebSuggestion('');setWebNext(false);removeNote();input.value='';grow();
  if(!empty)history.filter(m=>m.ts||m.text!==welcome.text).forEach(m=>render(m))
 }
 function add(m,anim){m.ts=Date.now();history.push(m);history=history.slice(-limits.messages);if(m.sender==="bot")save();render(m,anim)}
@@ -100,33 +106,38 @@ async function send(v,again,forceWeb=false){
  if(busy||raw.length>1000)return;
  if(!text){if(explicitWeb)toast('Enter a public topic to search.');return}
  if(explicitWeb&&selectedNote){toast('Remove the attached notes before using web search.');return}
- if(!cloud&&(guestRemaining()===0||explicitWeb||advancedPrompt31(text))){promptAuth(guestRemaining()===0?'Your 5 guest messages are used. Sign in to continue.':explicitWeb?'Sign in to use web search.':'Sign in to use 31AI for this detailed task.');return;}if(explicitWeb&&!await webConsent31())return;if(history.length>=limits.messages-2&&!await confirm31('Message limit reached soon','Oldest messages will be removed.','Send anyway'))return;busy=true;lock(true);
- if(note&&cloud&&!await confirm31('Share selected notes?','Your question and matching excerpts will be saved to your account. The file itself stays on this device.','Send with notes')){busy=false;lock(false);return}if(!await startChat()){busy=false;lock(false);return}touchActivity();B.classList.toggle('empty',false);if(!again){if(!cloud)useGuestMessage();add({text,sender:'user'});input.value='';grow()}
+ if(!cloud&&(guestRemaining()===0||explicitWeb||advancedPrompt31(text))){promptAuth(guestRemaining()===0?'Your 5 guest messages are used. Sign in to continue.':explicitWeb?'Sign in to use web search.':'Sign in to use 31AI for this detailed task.');return;}const requestProfile=profile, requestChat=active;if(explicitWeb&&!await webConsent31())return;if(active!==requestChat)return;if(history.length>=limits.messages-2&&!await confirm31('Message limit reached soon','Oldest messages will be removed.','Send anyway'))return;if(profile!==requestProfile||busy)return;busy=true;lock(true);
+ if(note&&cloud&&!await confirm31('Share selected notes?','Your question and matching excerpts will be saved to your account. The file itself stays on this device.','Send with notes')){busy=false;lock(false);return}if(profile!==requestProfile||!await startChat(requestProfile)||profile!==requestProfile){busy=false;lock(false);return}touchActivity();B.classList.toggle('empty',false);if(!again){setWebSuggestion('');setWebNext(false);if(!cloud)useGuestMessage();add({text,sender:'user'});input.value='';grow()}
  const t=el('div','row'),d=el('div','bubble dots');d.append(el('i'),el('i'),el('i'));t.append(el('span','av','31'),d);box.append(t);scroll();
  const sendAs=profile, activeWhenSent=active;
- try{await new Promise(resolve=>setTimeout(resolve,220));if(profile!==sendAs||active!==activeWhenSent){t.remove();return}let d=selectedNote?Tutor31.notes(selectedNote.text,text):Brain31.respond(text,history,display,KNOWLEDGE31);
+ try{await new Promise(resolve=>setTimeout(resolve,220));if(profile!==sendAs||active!==activeWhenSent){t.remove();return}let d=Reply31.local({text,history,name:display,noteText:selectedNote?.text});
   if(!selectedNote){
    const service=window.WebSearch31;
-   if(!explicitWeb){
-    await service?.refreshKnowledge?.();
-    if(d?.intent!=='greeting'&&!Number.isFinite(d?.value))d=service?.approvedReply?.(text)||d;
+   if(!explicitWeb&&Reply31.canCheckKnowledge(d)){
+    // Optional shared knowledge must never prevent an already computed local reply.
+    try{
+     await service?.refreshKnowledge?.();
+     d=service?.approvedReply?.(text)||d;
+    }catch{/* Preserve the local reply. */}
    }
    const unknown=['clarify','unknown','needs-source','current-info'].includes(d?.intent);
-   if(cloud&&(explicitWeb||(autoWebEnabled()&&unknown))){
+   if(profile===sendAs&&active===activeWhenSent&&webAllowed31()&&(explicitWeb||(autoWebEnabled()&&unknown))){
     const result=await service?.lookupDetailed?.(text,()=>Cloud31.token(),{
-     enabled:true,fresh:explicitWeb,wikipediaFallback:true,language:searchLang31(text)
+     enabled:true,fresh:explicitWeb,wikipediaFallback:true,language:searchLang31(text),
+     stillAllowed:()=>profile===sendAs&&active===activeWhenSent&&webAllowed31()&&(explicitWeb||autoWebEnabled())
     });
-    if(result?.text)d={reply:result.text+(result.reviewQueued?'\n\nSaved for owner review, not added to shared answers.':''),source:'web',intent:'web'};
-    else if(explicitWeb)d={reply:searchError31(result?.error),source:'web',intent:'web-unavailable'};
+    if(result?.text)d={reply:result.text+(result.reviewQueued?'\n\nSaved for owner review, not added to shared answers.':''),source:'web',intent:'web',provider:result.provider,cached:result.cached};
+    else if(explicitWeb)d={reply:searchError31(result?.error),source:'unavailable',intent:'web-unavailable'};
     else if(result?.error==='unconfigured'&&d?.intent==='current-info')d={reply:searchError31('unconfigured'),source:'local',intent:'clarify'};
    }
   }
-  t.remove();if(profile!==sendAs||active!==activeWhenSent)return;add({text:d.reply,sender:'bot',source:d.source,intent:d.intent,...(Number.isFinite(d.value)?{value:d.value}:{})},true);while(box.children.length>history.filter(m=>m.ts||m.text!==welcome.text).length)box.firstChild.remove()}catch{t.remove();if(profile===sendAs&&active===activeWhenSent)add({text:'Unable to process this message. Please retry.',sender:'bot'})}finally{busy=false;lock(false);if(!matchMedia('(max-width:820px)').matches)input.focus()}}
+  t.remove();if(profile!==sendAs||active!==activeWhenSent)return;d=Reply31.normalize(d);if(!selectedNote&&!explicitWeb&&!autoWebEnabled()&&['clarify','unknown','needs-source','current-info'].includes(d.intent)&&window.WebSearch31?.isPublicQuery?.(text))setWebSuggestion(text);add({text:d.reply,sender:'bot',source:d.source,intent:d.intent,...(d.provider?{provider:d.provider}:{}),...(d.cached?{cached:true}:{}),...(Number.isFinite(d.value)?{value:d.value}:{})},true);while(box.children.length>history.filter(m=>m.ts||m.text!==welcome.text).length)box.firstChild.remove()}catch{t.remove();if(profile===sendAs&&active===activeWhenSent)add({text:'Unable to process this message. Please retry.',sender:'bot'})}finally{busy=false;lock(false);if(!matchMedia('(max-width:820px)').matches)input.focus()}}
 
 function grow(){input.style.height='auto';input.style.height=Math.min(input.scrollHeight,140)+'px';$('#count').textContent=input.value.length>800?input.value.length+'/1000':''}
 input.addEventListener('input',grow);
 input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit()}});
-form.addEventListener('submit',e=>{e.preventDefault();send(input.value)});
+const sendComposer=()=>send(input.value,false,webNext);
+form.addEventListener('submit',e=>{e.preventDefault();sendComposer()});
 document.querySelectorAll('.topics button').forEach(b=>b.onclick=()=>send(b.dataset.q));
 addEventListener('keydown',e=>{if(e.key==='/'&&!document.querySelector('dialog[open]')&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();if(!matchMedia('(max-width:820px)').matches)input.focus()}});
 box.addEventListener('scroll',()=>{$('#down').hidden=box.scrollHeight-box.scrollTop-box.clientHeight<200});
@@ -139,7 +150,21 @@ $('#theme').onclick=()=>{
  const apply=()=>{setTheme(d);wr('31ai-theme',d?'dark':'light')};
  if(document.startViewTransition&&!motionOff())document.startViewTransition(apply);else apply()
 };
-$('#export').onclick=()=>{const t=history.map(m=>`[${hm(m.ts)||'--'}] ${m.sender==='user'?'You':'31AI'}: ${m.text}`).join('\n\n'),a=el('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download='31ai-chat.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Chat exported')};
+function downloadChats31(name,text,type){
+ const a=el('a'),url=URL.createObjectURL(new Blob([text],{type}));
+ a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$('#export').onclick=()=>{
+ downloadChats31('31ai-chat.txt',history.map(m=>`[${hm(m.ts)||'--'}] ${m.sender==='user'?'You':'31AI'}: ${m.text}`).join('\n\n'),'text/plain');toast('Chat exported');
+};
+$('#export-all15').onclick=()=>{
+ if(busy)return;
+ if(!chats.length)return toast('No chats to download.');
+ // This is a user-requested local recovery copy. Never upload it or include credentials.
+ const copy={format:'31ai-chat-export-v1',chats:chats.map(({id,title,messages})=>({id,title,messages}))};
+ downloadChats31('31ai-all-chats.json',JSON.stringify(copy,null,2),'application/json');
+ toast('All chats downloaded. Keep this file private.');
+};
 $('#clear').onclick=async()=>{if(!busy&&await confirm31('Clear conversation?','This removes all messages in this chat.','Clear messages')){history=[welcome];save();redraw();toast('Conversation cleared')}};
 $('#status').dataset.s='ok';$('#status b').textContent='Local engine';load();
 if(new URLSearchParams(location.search).get('embed')==='1')B.classList.add('embed');
@@ -239,12 +264,13 @@ $('#edit-account-name').onclick=async()=>{
 };
 $('#account-logout').onclick=async()=>{
  if(busy)return;
+ const requestProfile=profile;
  $('#account-menu').close();
- if(!await confirm31('Sign out?','Your saved chats will be available when you sign in again.','Sign out'))return;
+ if(!await confirm31('Sign out?','Your saved chats will be available when you sign in again.','Sign out')||profile!==requestProfile||busy)return;
  busy=true;
  try{
-  if(cloud&&!await Cloud31.logout(()=>confirm31('Changes are not synced','Signing out will discard unsaved changes. Export your chats first if you want a copy.','Discard and sign out')))return;
-  exitAccount();
+  if(cloud&&!await Cloud31.logout(()=>confirm31('Changes are not synced','Signing out will discard unsaved changes. Cancel and choose Settings → Download all chats to keep a copy first.','Discard and sign out')))return;
+  if(profile===requestProfile)exitAccount();
  }catch{toast('Could not sign out. Please retry.')}
  finally{busy=false}
 };
@@ -320,9 +346,11 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkIdle(
 
 const webKey=()=> '31ai-v15-web-consent:'+profile;
 const autoWebKey=()=> '31ai-v15-web-auto:'+profile;
-const autoWebEnabled=()=>cloud&&rd(webKey())==='on'&&rd(autoWebKey())==='on';
+const webAllowed31=()=>cloud&&rd(webKey())==='on';
+const autoWebEnabled=()=>webAllowed31()&&rd(autoWebKey())==='on';
 const searchLang31=text=>/[\u0900-\u097f]/.test(text)?'hi':/\b(kya|kaise|bhai|batao|hai|samjha|bta)\b/i.test(text)?'hinglish':'en';
 const searchError31=code=>({
+ disabled:'Web search permission is off. Try again if you want to enable it.',
  private_or_invalid:'Search only a short, public question. Remove personal details, links, codes or passwords.',
  unconfigured:'Google search is not connected. For general reference, try a narrower topic that Wikipedia covers.',
  provider:'The search provider didn’t respond. Try again later.',
@@ -335,31 +363,61 @@ function updateWebButton(){
  const b=$('#auto-web15');if(!b)return;
  b.textContent='Automatic web search: '+(autoWebEnabled()?'On':'Off');
  b.setAttribute('aria-pressed',String(autoWebEnabled()));
+ const revoke=$('#revoke-web15');if(revoke)revoke.disabled=!webAllowed31();
 }
 async function webConsent31(){
- if(rd(webKey())==='on')return true;
+ if(!cloud)return false;
+ if(webAllowed31())return true;
+ const requestProfile=profile;
  const allow=await confirm31('Search a public topic?','Your question may go to a web search provider or to Wikipedia. Your chat history and notes are not sent. Eligible public excerpts may be queued for owner review. Do not include any personal details.','Allow public search');
- if(allow)wr(webKey(),'on');
- return allow;
+ if(!allow||!cloud||profile!==requestProfile)return false;
+ wr(webKey(),'on');updateWebButton();
+ if(!webAllowed31())toast('Search permission could not be saved on this browser.');
+ return webAllowed31();
 }
 const autoButton=$('#auto-web15');
 if(autoButton)autoButton.onclick=async()=>{
  if(busy)return;
  if($('#settings15').open)$('#settings15').close();
  if(!cloud)return promptAuth('Sign in to enable automatic web search.');
- if(!autoWebEnabled()&&!await webConsent31())return;
- wr(autoWebKey(),autoWebEnabled()?'off':'on');updateWebButton();
+ const requestProfile=profile, enable=!autoWebEnabled();
+ const allowed=!enable||await webConsent31();
+ if(profile!==requestProfile||!cloud)return;
+ if(allowed)wr(autoWebKey(),enable?'on':'off');
+ updateWebButton();
  if(!$('#settings15').open)$('#settings15').showModal();
 };
-const webButton=$('#v14Search');
-if(webButton)webButton.onclick=async()=>{
+const revokeWebButton=$('#revoke-web15');
+if(revokeWebButton)revokeWebButton.onclick=()=>{
+ if(!webAllowed31())return;
+ wr(webKey(),'off');wr(autoWebKey(),'off');setWebNext(false);updateWebButton();
+ toast(webAllowed31()?'Search permission could not be changed on this browser.':'Web search permission reset on this browser.');
+};
+function setWebSuggestion(query){
+ offeredWebQuery=query;
+ const suggestion=$('#try-web15');
+ if(suggestion)suggestion.hidden=!query;
+}
+$('#try-web15').onclick=()=>{
+ if(busy||!offeredWebQuery||note)return;
+ if(!cloud)return promptAuth('Sign in to use web search.');
+ if(!input.value.trim()){input.value=offeredWebQuery;grow()}
+ setWebSuggestion('');setWebNext(true);input.focus();
+};
+function setWebNext(on){
+ webNext=on;
+ const button=$('#v14Search');
+ if(!button)return;
+ button.setAttribute('aria-pressed',String(on));
+ button.title=on?'Web search is on for the next message':'Search the web with your next message';
+}
+$('#v14Search').onclick=()=>{
  if(busy)return;
+ if(webNext){setWebNext(false);return}
  if(!cloud)return promptAuth('Sign in to use web search.');
  if(note){toast('Remove the attached notes before using web search.');return}
- const answer=await ask31('Search the web','Enter a public question. Search results show where the answer came from.',[
-  {name:'question',label:'Public question',value:input.value.trim().slice(0,200),maxLength:200}
- ],'Search');
- if(answer?.question?.trim())await send(answer.question,false,true);
+ setWebNext(true);
+ input.focus();
 };
 const mic=$('#v14Mic'),micStatus=$('#v14MicStatus');
 if(mic){
@@ -401,7 +459,7 @@ async function bootAuth(){
   if(data)applyCloud(data);
   Cloud31.watchSignOut(()=>{if(cloud)exitAccount()});
  }catch{$('#autherror').textContent='Could not restore sign-in. Check your connection and try again.'}
- finally{document.querySelector('main').inert=$('#sidebar').inert=false}
+ finally{drawer(drawerVisible)}
 }
 function removeNote(){
  note=null;$('#notes').value='';$('#attachment').hidden=true;
@@ -417,7 +475,7 @@ $('#notes').onchange=async e=>{
   const text=await file.text();
   if(scope.join()!==[active,profile,display].join())return;
   if(!text.trim())throw Error();
-  note={text};$('#attachment').hidden=false;
+  note={text};setWebSuggestion('');setWebNext(false);$('#attachment').hidden=false;
   $('#attachment span').textContent='Searching '+file.name+' · Remove to exit';
   input.placeholder='Type a keyword or “Summarize”';input.focus();
  }catch{removeNote();toast('Choose a readable, non-empty text file.')}
@@ -428,22 +486,33 @@ document.querySelectorAll('#commands button:not(#dismiss)').forEach(b=>b.onclick
  $('#commands').close();removeNote();input.value=b.textContent;grow();input.focus()
 });
 const narrow=()=>matchMedia('(max-width:820px)').matches;
-function drawer(visible){
- B.classList.toggle('drawer',narrow()&&visible);
- B.classList.toggle('closed',!narrow()&&!visible);
- $('main').inert=narrow()&&visible;
- if(narrow()&&visible)$('#collapse').focus();
+let drawerVisible;
+let drawerNarrow=narrow();
+function drawer(visible,moveFocus=false){
+ drawerVisible=visible;
+ const mobile=narrow(),sidebar=$('#sidebar'),trigger=$('#open');
+ B.classList.toggle('drawer',mobile&&visible);
+ B.classList.toggle('closed',!mobile&&!visible);
+ sidebar.inert=!visible;
+ $('main').inert=mobile&&visible;
+ trigger.setAttribute('aria-expanded',String(visible));
+ if(moveFocus)(visible?$('#collapse'):trigger).focus();
 }
-$('#collapse').onclick=$('#shade').onclick=()=>drawer(false);
-$('#open').onclick=()=>drawer(true);
+drawer(!drawerNarrow);
+$('#collapse').onclick=$('#shade').onclick=()=>drawer(false,true);
+$('#open').onclick=()=>drawer(true,true);
 $('#quicknew').onclick=()=>newChat();
 $('#sidebar').addEventListener('click',e=>{
- if(narrow()&&e.target.closest('#chatlist button:first-child,#newchat,#help'))drawer(false)
+ if(narrow()&&e.target.closest('#chatlist button:first-child,#newchat,#help'))drawer(false,true)
 });
-addEventListener('resize',()=>{if(!narrow()&&B.classList.contains('drawer'))drawer(true)});
+addEventListener('resize',()=>{
+ const mobile=narrow();if(mobile===drawerNarrow)return;
+ const restoreFocus=mobile&&$('#sidebar').contains(document.activeElement);
+ drawerNarrow=mobile;drawer(!mobile,restoreFocus);
+});
 addEventListener('keydown',e=>{
  if(document.querySelector('dialog[open]'))return;
- if(e.key==='Escape'&&narrow())drawer(false);
+ if(e.key==='Escape'&&narrow()&&drawerVisible){e.preventDefault();drawer(false,true)}
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='i'){e.preventDefault();newChat();if(narrow())drawer(false);input.focus()}
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();drawer(true);$('#filter').focus()}
 });

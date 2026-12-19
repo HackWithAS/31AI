@@ -137,6 +137,7 @@ header{padding:15px 26px}header strong{font-size:15px;font-weight:600}
 #auth #forgot{margin:7px 0 0;color:var(--accent)}
 .v14-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .v14-tool[aria-pressed=true]{color:var(--accent);background:var(--tint)}
+#v14Search[aria-pressed=true]{outline:1px solid var(--accent);box-shadow:0 0 0 2px var(--tint),0 0 12px var(--accent)}
 #v14Mic{min-width:34px;min-height:34px}
 @keyframes v14-orbit-in{
  from{opacity:0;transform:translate(-50%,-25%) rotate(-12deg) scale(.84)}
@@ -179,3 +180,19 @@ header{padding:15px 26px}header strong{font-size:15px;font-weight:600}
 #action15-cancel{border:1px solid var(--line)}
 #action15-submit{background:var(--brand);color:#fff}
 #resend15{color:var(--accent)}
+
+/* Chat toolbar must keep all controls reachable on narrow or zoomed screens. */
+@media(max-width:470px){
+ .bar{flex-wrap:wrap;row-gap:5px}
+ .bar button{min-height:40px;flex-shrink:0}
+ .bar #send,.bar #v14Mic,.bar #v14Search{min-width:40px}
+ #count{margin-left:auto}
+}
+
+/* Keyboard-operable response provenance, without relying on hover or color. */
+.reply-origin{margin-top:5px;color:var(--sub);font-size:12px;overflow-wrap:anywhere}
+.reply-origin summary{width:max-content;max-width:100%;cursor:pointer;padding:3px 2px}
+.reply-origin summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.reply-origin-note{margin:3px 0 0;line-height:1.45}
+
+#try-web15:not([hidden]){display:block;margin:8px 12px 0;padding:.35rem .6rem;border:1px solid var(--accent);border-radius:999px;background:var(--tint);color:var(--accent);cursor:pointer}
