@@ -1,12 +1,13 @@
 'use strict';
 /* Only public-topic questions go to the same-origin search endpoint. Never send chat history. */
 (function(root){
- const key='31ai-web-search-v15', ttl=1000*60*60*24*3, cap=24;
+ const key='31ai-web-search-v16', legacyKey='31ai-web-search-v15', ttl=1000*60*60*24*3, cap=24;
+ try{root.localStorage.removeItem(legacyKey);}catch{}
  const sensitive=/(?:@|https?:|\bwww\.|\b(?:my|meri|mera|mere|mujhe|our|hamara)\b|मेरा|मेरी|मेरे|मुझे|अपना|पासवर्ड|ओटीपी|\b(?:password|otp|verification code|api[ _-]?key|bearer|secret|access[ _-]?token|private[ _-]?key|aadhaar|aadhar|passport|credit card|debit card|bank account|phone number)\b|(?:\d[\s().-]*){7,}|\b[A-Za-z0-9_-]{29,}\b)/iu;
  function clean(value){
   if(typeof value!=='string'||value.length>260||sensitive.test(value))return '';
   const q=value.normalize('NFKC').trim().replace(/\s+/g,' ');
-  return q.length>=4&&q.length<=200&&!sensitive.test(q)&&/[\p{L}]/u.test(q)&&!/[<>\[\]{}\\]/.test(q)?q:'';
+  return q.length>=4&&q.length<=200&&!sensitive.test(q)&&!/(?:\p{Nd}[\s().\p{Pd}\p{Cf}]*){7,}/u.test(q)&&/[\p{L}]/u.test(q)&&!/[<>\[\]{}\\]/.test(q)?q:'';
  }
  function sources(value){
   if(!Array.isArray(value))return [];
@@ -34,10 +35,18 @@
  };
  function response(list,cached,language,provider='serper'){
   const w=wording[language]||wording.en;
-  return {text:w[cached?1:provider==='wikipedia'?2:0]+'\n\n'+list.map(s=>s.title+'\n'+s.snippet+'\n'+s.url).join('\n\n'),sources:list,cached,provider};
+  const shown=provider==='wikipedia'?list.slice(0,1):list;
+  const text=shown.map(s=>{
+   if(provider!=='wikipedia')return s.title+'\n'+s.snippet+'\n'+s.url;
+   const sentence=s.snippet.match(/^.{12,}?[.!?।](?=\s|$)/u)?.[0];
+   const excerpt=sentence|| (s.snippet.length>=155?s.snippet.replace(/\s+\S+$/u,'')+'…':s.snippet);
+   return excerpt+'\n'+s.url;
+  }).join('\n\n');
+  return {text:w[cached?1:provider==='wikipedia'?2:0]+'\n\n'+text,sources:shown,cached,provider};
  }
  const timeSensitive=/(?:\b(?:today|yesterday|tomorrow|latest|current|live|price|weather|news|score|stock|vacanc(?:y|ies)|near me|release)\b|आज|अभी|मौसम|खबर|ताज़ा|ताज़ा)/iu;
- const wikiTerms=q=>q.normalize('NFKC').toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu)?.filter(x=>x.length>=2&&!/^(what|is|are|how|why|meaning|tell|about|the|me|of|for|explain|define|kya|hai|hain|ka|ki|ke|matlab|bata|batao|kaise|क्या|बताओ|किसे|है|हैं)$/.test(x))||[];
+ const wikiTokens=q=>q.normalize('NFKC').toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu)||[];
+ const wikiTerms=q=>[...new Set(wikiTokens(q).filter(x=>x.length>=2&&!/^(what|is|are|how|why|do|does|did|can|could|would|should|meaning|tell|about|the|me|of|for|explain|define|example|overview|kya|hai|hain|ka|ki|ke|matlab|bata|batao|kaise|क्या|कैसे|बताओ|बताइए|किसे|है|हैं|का|की|के|में)$/.test(x)))];
  async function wiki(q,lang){
   if(timeSensitive.test(q)||wikiTerms(q).length===0)return [];
   const code=lang==='hi'?'hi':'en', host=code+'.wikipedia.org';
@@ -50,7 +59,11 @@
    if(!res.ok)return [];
    const pages=(await res.json()).query?.pages;
    if(!Array.isArray(pages))return [];
-   return sources(pages.slice().sort((a,b)=>(a.index||0)-(b.index||0)).filter(x=>typeof x.title==='string'&&typeof x.extract==='string'&&terms.some(t=>wikiTerms(x.title).includes(t))).map(x=>({title:x.title,snippet:x.extract,url:'https://'+host+'/wiki/'+encodeURIComponent(x.title.replace(/ /g,'_'))})));
+   return sources(pages.slice().sort((a,b)=>(a.index||0)-(b.index||0)).filter(x=>{
+    if(typeof x.title!=='string'||typeof x.extract!=='string')return false;
+    const title=wikiTokens(x.title), evidence=new Set([...title,...wikiTokens(x.extract)]);
+    return terms.some(t=>title.includes(t))&&terms.filter(t=>evidence.has(t)).length>=Math.ceil(terms.length*0.75);
+   }).map(x=>({title:x.title,snippet:x.extract,url:'https://'+host+'/wiki/'+encodeURIComponent(x.title.replace(/ /g,'_'))})));
   }catch{return []}
   finally{clearTimeout(timeout)}
  }
@@ -60,7 +73,10 @@
   if(!q)return {error:'private_or_invalid'};
   if(typeof getToken!=='function')return {error:'sign_in'};
   try{
+   const allowed=()=>opts.stillAllowed?.()!==false;
+   if(!allowed())return {error:'disabled'};
    const token=await getToken();
+   if(!allowed())return {error:'disabled'};
    if(typeof token!=='string'||!token)return {error:'sign_in'};
    const qKey=q.toLowerCase(),old=cache(),saved=old.find(r=>r.q===qKey);
    if(saved&&!opts.fresh)return response(sources(saved.s),true,opts.language,saved.provider);
@@ -69,8 +85,10 @@
    try{
     const r=await root.fetch('/api/search',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
      body:JSON.stringify({query:q}),cache:'no-store',redirect:'error',signal:controller.signal});
+    if(!allowed())return {error:'disabled'};
     if(r.ok){
      const payload=await r.json(), list=sources(payload.sources);
+     if(!allowed())return {error:'disabled'};
      const provider=payload.provider==='wikipedia'?'wikipedia':'serper';
      if(list.length){
       if(payload.cacheable===true&&list.length>=2&&provider==='serper'&&!timeSensitive.test(q)){
@@ -87,8 +105,10 @@
    }catch{/* preview may not have the server function */}
    finally{clearTimeout(timeout)}
    // No authentication token, chat history, attachment, cookies or referrer leaves this origin.
+   if(!allowed())return {error:'disabled'};
    if(opts.wikipediaFallback===true&&['unconfigured','provider','unavailable','no_results'].includes(problem)){
     const list=await wiki(q,opts.language);
+    if(!allowed())return {error:'disabled'};
     if(list.length)return response(list,false,opts.language,'wikipedia');
    }
    return {error:problem};
@@ -127,7 +147,7 @@
  }
  function approvedReply(q){return Date.now()-approvedAt<120000?approved.get(keyForMatch(q)):undefined}
  function clearCache(){
-  try{root.localStorage.removeItem(key);}catch{}
+  try{root.localStorage.removeItem(key);root.localStorage.removeItem(legacyKey);}catch{}
  }
- root.WebSearch31=Object.freeze({lookup,lookupDetailed,refreshKnowledge,approvedReply,clearCache});
+ root.WebSearch31=Object.freeze({lookup,lookupDetailed,refreshKnowledge,approvedReply,clearCache,isPublicQuery:value=>!!clean(value)});
 })(globalThis);

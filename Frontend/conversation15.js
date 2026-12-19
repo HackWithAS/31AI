@@ -24,13 +24,22 @@
   if(!clean||/\b(?:password|passcode|otp|api[ -]?key|access[ -]?token|secret|aadhaar|bank account)\b|(?:पासवर्ड|ओटीपी|आधार)/i.test(clean)) return '';
   return [...clean].slice(0,max).join('');
  }
+ // Use explicit requests only; ordinary conversation is not a memory write.
+ const planRequest = /^(?:remember (?:that )?(?:my plan is(?: to)?|i need to|i have to)|yaad r(?:akho|kho) (?:(?:ki )?mujhe|mera plan(?: hai)?)|याद रखो(?: कि)? (?:मेरा प्लान है|मुझे))\s+(.+)$/iu;
+ const planClear = /^(?:forget (?:that|my plan)|clear (?:my )?plan|plan bhool jao|योजना भूल जाओ|मेरा प्लान भूल जाओ)$/u;
+ function safePlan(value) {
+  const raw=String(value??'');
+  if([...raw].length>110||/\p{Nd}{4,}|(?:\p{Nd}[.() -]*){7,}|(?:https?:\/\/|www\.|\S+@\S+)|\b[A-Za-z0-9_-]{29,}\b/iu.test(raw))return '';
+  return safeQuote(raw);
+ }
  function readPlan(turns) {
   for(let i=turns.length-1;i>=0;i--){
    const t=turns[i];
    if(t?.sender!=='user')continue;
-   if(/^(?:forget (?:that|my plan)|clear (?:my )?plan|plan bhool jao|योजना भूल जाओ)$/i.test(expand(t.text)))return '';
-   const match=String(t.text??'').trim().match(/^(?:remember (?:that )?(?:my plan is(?: to)?|i need to|i have to)|my plan is(?: to)?|i(?: am|'m) planning to|yaad rakho (?:(?:ki )?mujhe|mera plan(?: hai)?)|mera plan hai|मेरा प्लान है|मुझे याद रखना है)\s+(.+)$/iu);
-   if(match) return safeQuote(match[1]);
+   if(planClear.test(expand(t.text)))return '';
+   const match=String(t.text??'').trim().match(planRequest);
+   const task=match&&safePlan(match[1]);
+   if(task)return task;
   }
   return '';
  }
@@ -84,11 +93,11 @@
    return local(select('Hello! How can I help?','नमस्ते! मैं आपकी क्या मदद कर सकता हूँ?','Namaste! Batao, main kya madad kar sakta hoon?'),'greeting');
   }
 
-  const proposed=String(q).trim().match(/^(?:remember (?:that )?(?:my plan is(?: to)?|i need to|i have to)|my plan is(?: to)?|i(?: am|'m) planning to|yaad rakho (?:(?:ki )?mujhe|mera plan(?: hai)?)|mera plan hai|मेरा प्लान है|मुझे याद रखना है)\s+(.+)$/iu);
-  if(proposed&&!safeQuote(proposed[1]))return local(select(
-   'Leave passwords, private IDs or codes out of notes. Share only a short description of the task.',
-   'नोट में पासवर्ड, निजी पहचान या कोड न डालें। सिर्फ़ काम का छोटा विवरण लिखें।',
-   'Password, personal ID ya code notes mein mat likho. Bas kaam ka chhota description do.'),'daily:plan-private');
+  const proposed=String(q).trim().match(planRequest);
+  if(proposed&&!safePlan(proposed[1]))return local(select(
+   'I didn’t note that as a plan. Use a short task description without passwords, private IDs, links or codes. The original message stays in the chat.',
+   'इसे योजना के रूप में नोट नहीं किया। पासवर्ड, निजी पहचान, लिंक या कोड के बिना काम का छोटा विवरण लिखें। मूल संदेश चैट में रहेगा।',
+   'Isse plan ke liye note nahi kiya. Password, personal ID, link ya code ke bina chhota description do. Original message chat mein rahega.'),'daily:plan-private');
   if(proposed)return local(select(
    'Noted for this chat. I can refer back to it here, but I won’t send a reminder.',
    'इसे इसी चैट में ध्यान में रखूँगा। मैं इसका ज़िक्र फिर कर सकता हूँ, लेकिन कोई रिमाइंडर नहीं भेजूँगा।',
@@ -100,12 +109,12 @@
     'इस चैट में आपने कहा था: “'+task+'”।',
     'Isi chat mein tumne kaha tha: “'+task+'”.'
    ):select(
-    'I don’t have a plan from you in this chat yet. What are you planning to do?',
+    'I don’t have a plan from you in this chat yet. To note one, say “Remember my plan is to revise arrays.”',
     'इस चैट में आपने अभी तक कोई योजना नहीं बताई है। आप क्या करना चाहते हैं?',
     'Is chat mein abhi tumne plan nahi bataya. Kya karna hai?'
    ),'daily:plan-recall');
   }
-  if(/^(?:forget (?:that|my plan)|clear (?:my )?plan|plan bhool jao|योजना भूल जाओ)$/.test(s))return local(select(
+  if(planClear.test(s))return local(select(
    'I won’t use that plan going forward in this chat. It still appears in your chat history unless you remove the conversation.',
    'अब इस चैट में उस योजना का इस्तेमाल नहीं करूँगा। चैट हटाए बिना वह पुराने संदेशों में दिखती रहेगी।',
    'Ab is chat mein woh plan use nahi karunga. Purane messages mein dikhega jab tak chat delete nahi karte.'
