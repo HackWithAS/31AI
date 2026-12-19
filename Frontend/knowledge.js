@@ -71,8 +71,8 @@ globalThis.KNOWLEDGE31 = [
   ],
   "answers": {
    "en": "A foreign key links columns to a unique key in another or the same table. Example enrolments.student_id references students.id.",
-   "hinglish": "",
-   "hi": ""
+   "hinglish": "Foreign key ek column ya columns ka group hota hai jo isi table ya doosri table ki unique key ko reference karta hai. Jaise enrolments.student_id, students.id ko reference karta hai.",
+   "hi": "विदेशी कुंजी एक या अधिक कॉलम होते हैं जो इसी या किसी दूसरी तालिका की अद्वितीय कुंजी को संदर्भित करते हैं। जैसे enrolments.student_id का संबंध students.id से है।"
   }
  },
  {
@@ -698,8 +698,8 @@ globalThis.KNOWLEDGE31 = [
   ],
   "answers": {
    "en": "HTTPS carries HTTP over TLS to protect data in transit and authenticate the server.",
-   "hinglish": "",
-   "hi": ""
+   "hinglish": "HTTPS, HTTP ko TLS ke andar chalata hai. Isse browser aur server ke beech data ko protection milti hai aur browser server ki identity verify kar sakta hai.",
+   "hi": "HTTPS में HTTP को TLS के ज़रिए भेजा जाता है। यह रास्ते में डेटा की सुरक्षा करता है और ब्राउज़र को सर्वर की पहचान जाँचने देता है।"
   }
  },
  {
